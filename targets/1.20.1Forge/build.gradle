@@ -1,0 +1,4 @@
+plugins {
+    // 1.20.1 line: Forge ModDevGradle legacy 2.0.77 (Gradle 8.11 wrapper in this directory).
+    id 'net.neoforged.moddev.legacyforge' version '2.0.77' apply false
+}

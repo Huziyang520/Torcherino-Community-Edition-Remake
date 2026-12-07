@@ -1,0 +1,4 @@
+plugins {
+    // 1.21.1 line: NeoForge ModDevGradle 2.0.77 (Gradle 8.11 wrapper in this directory).
+    id 'net.neoforged.moddev' version '2.0.77' apply false
+}
