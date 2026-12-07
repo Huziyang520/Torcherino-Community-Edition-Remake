@@ -1,9 +1,8 @@
 /*
- * 本文件：Jade（Waila 后继）联动 —— 准星指向加速火把时显示倍率 / 状态 / 所有者（可选）。
- * 说明：只在客户端加载，且只在 Jade 已安装时才会被它加载；模组不内置也不依赖 Jade。
- *      三个显示项各自是一个 Jade 插件配置项（默认全开），可在 config/jade/ 的插件配置里关闭。
- *      数据全部来自客户端已同步的方块实体（倍率 / 红石模式 / 所有者都会随 NBT 同步），因此不需要服务端数据包。
+ * Copyright (C) 2026 Huziyang520
+ * SPDX-License-Identifier: MIT
  */
+
 package com.sci.torcherino.compat.jade;
 
 import com.sci.torcherino.Constants;
@@ -26,12 +25,8 @@ import snownee.jade.api.config.IPluginConfig;
 import java.util.UUID;
 
 /**
- * Jade component provider for every block of the Torcherino family.
- *
- * <p>Three lines, each behind its own Jade plugin config switch (all on by default): the
- * multiplier, the running state together with a note when redstone is involved, and the
- * owner. Nothing here needs a server round trip - the client already owns the synchronised
- * block entity data that the editor uses.</p>
+ * Jade provider: multiplier, running state and owner, each behind its own Jade plugin switch. No
+ * server round trip; the client already holds the synchronised block entity data.
  */
 public final class TorcherinoJadeProvider implements IBlockComponentProvider {
 

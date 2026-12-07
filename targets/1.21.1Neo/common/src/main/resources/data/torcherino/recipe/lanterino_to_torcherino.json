@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "torcherino:blocktorcherino",
+  "ingredients": [
+    {
+      "item": "torcherino:blocklanterino"
+    }
+  ],
+  "result": {
+    "id": "torcherino:blocktorcherino",
+    "count": 1
+  }
+}

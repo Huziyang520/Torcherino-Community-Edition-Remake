@@ -1,8 +1,13 @@
 /*
- * 本文件：加速火把的共用右键交互逻辑。
- * 说明：默认打开可视化编辑界面；把 general.useGui 关掉后回落到 7.5 的快捷操作（右键切范围、按住改装键切速度），
- *      两种方式互斥，只会生效一种。
+ * Torcherino: Copyright (C) Moze_Intel, sci4me, NinjaPhenix
+ * Torcherino (modern versions): Copyright (C) 2022-2023 LukeGrahamLandry
+ * This file: Copyright (C) 2026 Huziyang520
+ *
+ * Derived portions stay under LGPL-3.0-only; additions and modifications are MIT.
+ * See LICENSE for both texts.
+ * SPDX-License-Identifier: LGPL-3.0-only AND MIT
  */
+
 package com.sci.torcherino;
 
 import com.sci.torcherino.blocks.tiles.TileTorcherino;
@@ -19,13 +24,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import java.util.UUID;
 
 /**
- * Shared right-click behaviour of every Torcherino block.
- *
- * <p>With the graphical editor enabled (the default) the server only tells the client to
- * open the editor. With {@code general.useGui} disabled the classic interaction applies:
- * the off hand is ignored, the interaction is only consumed when the clicked block
- * actually owns a {@link TileTorcherino}, the mode change happens server side and the
- * resulting description is pushed to the player's action bar.</p>
+ * Right-click behaviour shared by every Torcherino block: open the editor, or with
+ * {@code general.useGui} off fall back to the quick interaction (area cycles, modifier cycles speed).
  */
 public final class TorcherinoInteraction {
 
@@ -33,11 +33,7 @@ public final class TorcherinoInteraction {
     }
 
     /**
-     * Human readable owner of a Torcherino, resolved server side where the player list and the
-     * name cache live.
-     *
-     * @return the online name, the cached name, a short UUID when neither is available, or an
-     *         empty string while the Torcherino has no owner.
+     * Owner name for display: online name, cached name, short UUID, or empty when unclaimed.
      */
     public static String ownerDisplay(ServerPlayer viewer, TileTorcherino torcherino) {
         final String owner = torcherino.getOwnerId();

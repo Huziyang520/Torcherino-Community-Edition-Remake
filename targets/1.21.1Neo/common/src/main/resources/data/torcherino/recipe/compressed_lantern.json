@@ -1,0 +1,30 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "torcherino:config",
+      "config": "compressedTorcherino",
+      "value": true
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "group": "torcherino:blockcompressedlantern",
+  "ingredients": [
+    {
+      "item": "minecraft:lantern"
+    },
+    {
+      "item": "torcherino:blockcompressedtorcherino"
+    }
+  ],
+  "result": {
+    "id": "torcherino:blockcompressedlantern",
+    "count": 1
+  },
+  "neoforge:conditions": [
+    {
+      "type": "torcherino:config",
+      "config": "compressedTorcherino",
+      "value": true
+    }
+  ]
+}

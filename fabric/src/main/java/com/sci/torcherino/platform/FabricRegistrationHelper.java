@@ -1,7 +1,8 @@
 /*
- * 本文件：IRegistrationHelper 的 Fabric 实现。
- * 说明：Fabric 是「立即注册」——直接写 BuiltInRegistries，并用 FabricBlockEntityTypeBuilder 构造方块实体类型。
+ * Copyright (C) 2026 Huziyang520
+ * SPDX-License-Identifier: MIT
  */
+
 package com.sci.torcherino.platform;
 
 import com.sci.torcherino.Constants;
@@ -22,13 +23,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import java.util.function.Supplier;
 
 /**
- * Fabric registers directly and immediately.
- *
- * <p>Everything happens inside {@code ModInitializer#onInitialize}, which still runs
- * before the registries freeze, so the suppliers can be invoked straight away. That is
- * also why a block may not be constructed any earlier than this: {@code Block}'s
- * constructor writes to {@code BuiltInRegistries.BLOCK} through
- * {@code createIntrusiveHolder}.</p>
+ * Fabric registers immediately inside {@code onInitialize}, which still runs before the registries
+ * freeze. Building blocks earlier throws "Registry is already frozen".
  */
 public class FabricRegistrationHelper implements IRegistrationHelper {
 

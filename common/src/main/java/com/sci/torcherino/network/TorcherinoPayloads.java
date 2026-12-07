@@ -1,8 +1,8 @@
 /*
- * 本文件：两个加载器共用的网络包定义（1.20.5 起的 payload 体系）。
- * 说明：四个包 —— 改装键状态（C2S）、编辑界面数值回传（C2S）、所有者设置（C2S）、打开编辑界面（S2C）。
- *      包体只依赖原版类型，因此放在 common；各加载器只负责注册类型与分发，字段顺序必须与这里一致。
+ * Copyright (C) 2026 Huziyang520
+ * SPDX-License-Identifier: MIT
  */
+
 package com.sci.torcherino.network;
 
 import com.sci.torcherino.Constants;
@@ -14,11 +14,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
 /**
- * The four packets of the mod, as {@link CustomPacketPayload} records.
- *
- * <p>Written by hand instead of with {@code StreamCodec.composite} so the wire format is
- * explicit and stays identical on both loaders: every integer is a var int, the block
- * position uses the vanilla encoding, and the strings are UTF.</p>
+ * Packets of the mod, written by hand so the wire format is explicit and identical on both loaders.
  */
 public final class TorcherinoPayloads {
 

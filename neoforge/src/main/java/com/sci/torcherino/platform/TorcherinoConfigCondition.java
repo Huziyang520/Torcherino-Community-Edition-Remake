@@ -1,8 +1,8 @@
 /*
- * 本文件：NeoForge 侧的配方条件（条件 id：torcherino:config）。
- * 说明：让 data/torcherino/recipe 里的配方按配置开关决定是否加载。条件以 MapCodec 形式注册进
- *      NeoForge 的条件序列化器注册表；JSON 里写在 "neoforge:conditions" 数组下。
+ * Copyright (C) 2026 Huziyang520
+ * SPDX-License-Identifier: MIT
  */
+
 package com.sci.torcherino.platform;
 
 import com.mojang.serialization.Codec;
@@ -13,14 +13,8 @@ import com.sci.torcherino.TorcherinoConfig;
 import net.neoforged.neoforge.common.conditions.ICondition;
 
 /**
- * Recipe condition backed by one boolean of the configuration.
- *
- * <p>JSON shape used by the shipped recipes:</p>
- * <pre>
- * "neoforge:conditions": [
- *   { "type": "torcherino:config", "config": "overPoweredRecipe", "value": true }
- * ]
- * </pre>
+ * Recipe condition backed by one boolean of the configuration, e.g.
+ * {@code {"condition": "torcherino:config", "config": "overPoweredRecipe", "value": true}}.
  */
 public record TorcherinoConfigCondition(String config, boolean expected) implements ICondition {
 

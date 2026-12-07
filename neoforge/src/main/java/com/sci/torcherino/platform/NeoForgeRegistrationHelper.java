@@ -1,8 +1,8 @@
 /*
- * 本文件：IRegistrationHelper 的 NeoForge 实现。
- * 说明：用 DeferredRegister 延迟注册；实例只在注册窗口内构造（方块构造函数会写内置注册表）。
- *      方块实体类型用 NeoForge 访问转换开放的原版构造器直接创建，valid blocks 在延迟回调里解析。
+ * Copyright (C) 2026 Huziyang520
+ * SPDX-License-Identifier: MIT
  */
+
 package com.sci.torcherino.platform;
 
 import com.sci.torcherino.Constants;
@@ -24,13 +24,8 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 /**
- * NeoForge registration through deferred registers.
- *
- * <p>The suppliers are handed straight to the loader and only invoked while the matching
- * registry event runs, which is the only window in which writing to a registry is allowed.
- * Building the instances earlier - for example in the mod constructor - fails with
- * {@code IllegalStateException: Registry is already frozen}, because {@code Block}'s
- * constructor registers an intrusive holder.</p>
+ * NeoForge registration through deferred registers: the suppliers are only invoked while the registry
+ * is filled. Building blocks earlier throws "Registry is already frozen".
  */
 public class NeoForgeRegistrationHelper implements IRegistrationHelper {
 

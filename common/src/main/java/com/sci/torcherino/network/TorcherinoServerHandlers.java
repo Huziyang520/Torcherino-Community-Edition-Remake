@@ -1,8 +1,8 @@
 /*
- * 本文件：服务端侧的三个 C2S 包处理（加载器无关）。
- * 说明：数值回传与所有者设置都在服务端复核权限，改装键状态只是记在内存表里。
- *      两个加载器的网络注册都只做「收包 → 调这里」。
+ * Copyright (C) 2026 Huziyang520
+ * SPDX-License-Identifier: MIT
  */
+
 package com.sci.torcherino.network;
 
 import com.sci.torcherino.Constants;
@@ -15,11 +15,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
- * Server side handlers of the client to server packets.
- *
- * <p>Everything a client sends is checked again here: the block entity is looked up from
- * the world (never taken from the packet), the ranges are clamped by the block entity and
- * the owner rules are enforced before any value is written.</p>
+ * Server side handlers: everything a client sends is re-checked here (block entity from the world,
+ * ranges clamped, owner rules enforced).
  */
 public final class TorcherinoServerHandlers {
 

@@ -1,8 +1,8 @@
 /*
- * 本文件：加速内核的统计输出（默认关闭）。
- * 说明：累计"扫描位置数 / 实际补刻次数 / 跳过的区块段数"等计数，按配置的间隔打印一行日志，
- *      方便服主自己判断"是倍率问题还是整机问题"。间隔为 0 时全部计数被跳过，热路径零负担。
+ * Copyright (C) 2026 Huziyang520
+ * SPDX-License-Identifier: MIT
  */
+
 package com.sci.torcherino.api;
 
 import com.sci.torcherino.Constants;
@@ -11,12 +11,8 @@ import com.sci.torcherino.TorcherinoConfig;
 import net.minecraft.server.level.ServerLevel;
 
 /**
- * Periodic diagnostics of the acceleration loop.
- *
- * <p>The numbers answer the question a server admin actually has: how much work does the
- * mod ask the server to do, and is that work bounded? They are printed every
- * {@code general.statsLogIntervalSeconds} seconds, and the whole thing is skipped while the
- * interval is {@code 0}, which is the default.</p>
+ * Diagnostics of the acceleration loop, printed every {@code statsLogIntervalSeconds} seconds.
+ * Silent while the interval is {@code 0}, which is the default.
  */
 public final class AccelerationStats {
 

@@ -1,8 +1,8 @@
 /*
- * 本文件：Fabric 侧网络注册（1.20.5 起的 payload 体系）。
- * 说明：四个包的类型登记在这里；三个 C2S 包统一转交 common 的 TorcherinoServerHandlers，
- *      S2C 的「打开编辑界面」转交客户端类。包体定义在 common，两端字节完全一致。
+ * Copyright (C) 2026 Huziyang520
+ * SPDX-License-Identifier: MIT
  */
+
 package com.sci.torcherino.network;
 
 import com.sci.torcherino.network.TorcherinoPayloads;

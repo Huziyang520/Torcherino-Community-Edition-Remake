@@ -1,7 +1,8 @@
 /*
- * 本文件：Fabric 侧事件接线。
- * 说明：右键方块打开界面、玩家掉线时清理按键状态、并把物品塞进原版功能方块创造栏。
+ * Copyright (C) 2026 Huziyang520
+ * SPDX-License-Identifier: MIT
  */
+
 package com.sci.torcherino;
 
 import com.sci.torcherino.blocks.ModBlocks;

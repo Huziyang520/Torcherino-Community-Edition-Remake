@@ -1,3 +1,13 @@
+/*
+ * Torcherino: Copyright (C) Moze_Intel, sci4me, NinjaPhenix
+ * Torcherino (modern versions): Copyright (C) 2022-2023 LukeGrahamLandry
+ * This file: Copyright (C) 2026 Huziyang520
+ *
+ * Derived portions stay under LGPL-3.0-only; additions and modifications are MIT.
+ * See LICENSE for both texts.
+ * SPDX-License-Identifier: LGPL-3.0-only AND MIT
+ */
+
 package com.sci.torcherino.blocks.tiles;
 
 import com.sci.torcherino.Constants;
@@ -40,27 +50,8 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 /**
- * Acceleration core of the Torcherino family.
- *
- * <p>Every server tick the block entity walks the cuboid defined by its three ranges
- * centred on itself. Randomly ticking blocks receive {@code speed(speed)} extra
- * {@code randomTick} calls and block entities receive {@code speed(speed)} extra ticker
- * invocations.</p>
- *
- * <p>Since 1.1.0 the area is described by an independent X / Z / Y range and the redstone
- * behaviour by a four way mode, matching the interface of the newer upstream Torcherino.
- * Older saves that only know the classic {@code Mode} radius and the
- * {@code PoweredByRedstone} flag are migrated transparently on load.</p>
- *
- * <p>Since 1.4.1 the walk itself is section based. The cuboid is covered by at most 3x3
- * chunk columns; each column is resolved once, then every 16x16x16 section is either
- * skipped (all air, or a palette probe proves it holds nothing worth ticking) or ticked by
- * reading its palette directly. Previously every position of the cuboid paid a world level
- * {@code getBlockState}, and the inner loop paid one more on every accelerated round.</p>
- *
- * <p>The reusable parts of that work live in {@code com.sci.torcherino.api}: the per state
- * attribute cache ({@link AccelerationCache}), the loaded only chunk access
- * ({@link ChunkView}) and the optional adaptive brake ({@link AdaptiveBrake}).</p>
+ * Acceleration core: walks the cuboid around the torch and hands out extra random ticks and block
+ * entity ticks. Reusable pieces live in {@code com.sci.torcherino.api}.
  */
 public class TileTorcherino extends BlockEntity {
 
@@ -70,10 +61,8 @@ public class TileTorcherino extends BlockEntity {
     /** Upper bound of the speed level, i.e. how many gears the classic interaction offers. */
     public static final int MAX_SPEED = 8;
     /**
-     * Resolution of the stored speed: it is kept in hundredths of a level, so
-     * {@code speedScaled / SPEED_SCALE} is the level the classic interaction counts in.
-     * The free multiplier mode allows every hundredth, the classic mode steps by
-     * {@code SPEED_SCALE} (one gear).
+     * Stored speed is hundredths of a level, so {@code speedScaled / SPEED_SCALE} is the gear the quick
+     * interaction counts in, while the editor can offer every hundredth.
      */
     public static final int SPEED_SCALE = 100;
     /** Upper bound of the stored speed; 800 is level 8, ten times the classic maximum. */
@@ -87,12 +76,8 @@ public class TileTorcherino extends BlockEntity {
     public static final int REDSTONE_MODES = 4;
 
     /**
-     * A section is only walked when its palette may hold a block that can actually be
-     * accelerated. The test is deliberately the same one the per-position code applies:
-     * air, fluids, blacklisted blocks and everything that neither ticks randomly nor owns
-     * a block entity can never produce work. {@code maybeHas} is allowed to answer
-     * {@code true} for a section that matches nothing, so this is a pure filter - it only
-     * removes work that would have been discarded position by position anyway.
+     * Palette probe: a section that cannot hold an acceleratable state is skipped whole. A false
+     * positive only costs work the per-position test would discard anyway.
      */
     private static final Predicate<BlockState> ACCELERATABLE = AccelerationCache::isAcceleratable;
 
@@ -129,9 +114,8 @@ public class TileTorcherino extends BlockEntity {
     private final Map<BlockState, Optional<BlockEntityTicker<BlockEntity>>> tickerCache = new HashMap<>();
 
     /**
-     * UUID of the player who placed this Torcherino, as text, or {@code null} when unknown
-     * (placed before this field existed, or placed by something that is not a player). Only
-     * read by the optional owner gate.
+     * UUID of the player who placed this Torcherino, as text, or {@code null} while it is unclaimed
+     * or was placed by something that is not a player. Only read by the optional owner gate.
      */
     private String owner;
 
@@ -177,10 +161,8 @@ public class TileTorcherino extends BlockEntity {
     // ---- pre-computed scan window ------------------------------------------------------
 
     /**
-     * Inclusive block bounds of the scan, clamped to the build height: outside of it the
-     * world answers {@code VOID_AIR}, which the loop would skip as air anyway. The section
-     * indices below are relative to the level's lowest section, and are what the walk
-     * actually iterates.
+     * Inclusive scan bounds, clamped to the build height: outside it the world answers {@code VOID_AIR},
+     * which the loop would skip anyway.
      */
     private boolean scanValid;
     private int scanMinX;
@@ -210,10 +192,8 @@ public class TileTorcherino extends BlockEntity {
     private int workBudget = Integer.MAX_VALUE;
 
     /**
-     * Ceiling of the rounds a single position may use while a budget is active. Without it
-     * the first position of the scan would eat the whole budget and the rest of the area
-     * would be skipped; sharing it over {@link #BUDGET_SHARE} positions keeps a capped
-     * Torcherino useful instead of turning it into "one block, accelerated extremely".
+     * Ceiling of the rounds one position may use while a budget is active, so the first position does not
+     * eat the whole budget.
      */
     private int roundsPerPosition = Integer.MAX_VALUE;
 
@@ -234,10 +214,8 @@ public class TileTorcherino extends BlockEntity {
     private int columnRotation;
 
     /**
-     * The same idea one level down: the section a capped column starts at. It keeps a
-     * counter of its own because a column and a section list have different lengths -
-     * sharing one counter stepped the section by the column modulus and scrambled the
-     * rotation, so a capped scan could keep grinding the same slice of the area.
+     * Section a capped column starts at. It needs its own counter: a column and a section list have
+     * different lengths, and sharing one counter scrambled the rotation.
      */
     private int sectionRotation;
 
@@ -250,10 +228,7 @@ public class TileTorcherino extends BlockEntity {
     }
 
     /**
-     * Tier multiplier applied on top of the speed level.
-     *
-     * @param base the raw speed level (0-8).
-     * @return the number of extra ticks to perform per accelerated block.
+     * Tier multiplier on top of the speed level: extra ticks per accelerated block.
      */
     protected int speed(int base) {
         return base;
@@ -329,11 +304,8 @@ public class TileTorcherino extends BlockEntity {
     }
 
     /**
-     * Rounds one position may use this tick: the smallest of the configured multiplier, the
-     * remaining per Torcherino budget, the per position share and the fair share of the
-     * server wide budget, then divided by the adaptive brake. With the ship defaults - no
-     * budget, no global budget, brake off - this is exactly the configured multiplier, i.e.
-     * the classic behaviour.
+     * Rounds one position may use: the configured multiplier, capped by the per-torch and server wide
+     * budgets and divided by the brake.
      */
     private int roundsFor() {
         int rounds = Math.min(this.scannerMultiplier, Math.min(this.workBudget, this.roundsPerPosition));
@@ -507,9 +479,8 @@ public class TileTorcherino extends BlockEntity {
                 final Block block = blockState.getBlock();
                 int done;
                 if (TorcherinoConfig.probabilisticRandomTick) {
-                    // One roll replaces the whole burst, so the tick cost of this position
-                    // stops depending on the multiplier. Off by default: the configured rate
-                    // is only matched in expectation, not call for call.
+                    // One roll replaces the whole burst, so the tick cost stops depending on the
+                    // multiplier; the configured rate is only matched in expectation.
                     done = rollsRandomTick(level, rounds) ? 1 : 0;
                     if (done == 1) {
                         blockState.randomTick(level, target, this.rand);
@@ -604,13 +575,8 @@ public class TileTorcherino extends BlockEntity {
     }
 
     /**
-     * Signature of a position together with the twenty six block states around it, all read
-     * from the section the scan already holds. The states are compared by identity, which is
-     * enough: a {@code BlockState} is an immutable singleton, so "same reference" means "same
-     * block and same properties".
-     *
-     * @return the signature, or {@code 0} when the position is on the border of the section
-     *         and the neighbourhood cannot be read without leaving it.
+     * Hash of a position and its 26 neighbours, compared by state identity (states are immutable
+     * singletons). Returns {@code 0} on a section border, where the neighbourhood cannot be read.
      */
     private static long neighbourhoodSignature(LevelChunkSection section, int localX, int localY, int localZ) {
         if (localX == 0 || localX == 15 || localY == 0 || localY == 15 || localZ == 0 || localZ == 15) {
@@ -629,14 +595,8 @@ public class TileTorcherino extends BlockEntity {
     }
 
     /**
-     * Decides whether a probabilistic random tick happens.
-     *
-     * <p>Vanilla hands a random tick to a position with the probability
-     * {@code randomTickSpeed / 4096}; a Torcherino that would hand out {@code rounds} calls
-     * therefore scales that probability by {@code rounds}. One roll replaces the whole burst,
-     * which is what turns the cost of a tick from "positions x multiplier" into "positions".
-     * The roll uses the level random, so the acceleration does not disturb the sequence the
-     * Torcherino passes to {@code randomTick}.</p>
+     * One roll replaces the whole burst: probability {@code rounds * randomTickSpeed / 4096}, so the
+     * expected rate matches while the cost stops scaling with the multiplier.
      */
     private static boolean rollsRandomTick(ServerLevel level, int rounds) {
         final int randomTickSpeed = level.getGameRules().get(GameRules.RANDOM_TICK_SPEED);
@@ -668,11 +628,7 @@ public class TileTorcherino extends BlockEntity {
     }
 
     /**
-     * Records the player who placed this Torcherino. Used by the optional owner gate and, as
-     * far as the name is concerned, by the item tooltip of whatever this block drops.
-     *
-     * @param uuid the placer, or {@code null} to drop the claim.
-     * @param name the placer's display name, may be {@code null} or empty when unknown.
+     * Records the placer of this torch; {@code uuid == null} drops the claim.
      */
     public void setOwner(UUID uuid, String name) {
         this.owner = uuid == null ? null : uuid.toString();
@@ -784,11 +740,7 @@ public class TileTorcherino extends BlockEntity {
     }
 
     /**
-     * Applies a full set of editor values. Out of range values are clamped, so a client
-     * can never widen the area beyond the tier limits.
-     *
-     * @return {@code true} when the values were applied (they always are; the return value
-     *         exists so callers can log a rejection if the rules get stricter).
+     * Applies a full set of editor values, clamped to the tier limits.
      */
     public boolean setValues(int xRange, int zRange, int yRange, int speedScaled, int redstoneMode) {
         this.xRange = clamp(xRange, MAX_XZ_RANGE);
@@ -937,6 +889,36 @@ public class TileTorcherino extends BlockEntity {
             this.redstoneMode = REDSTONE_NORMAL;
         }
         this.updateActive();
+    }
+
+    /**
+     * @return {@code true} while this torch stores anything a freshly crafted one does not, i.e.
+     *         breaking it has to keep a tag on the drop.
+     */
+    public boolean hasStoredSettings() {
+        return this.owner != null || this.xRange != 0 || this.zRange != 0 || this.yRange != 0
+                || this.speedScaled != 0 || this.redstoneMode != REDSTONE_NORMAL;
+    }
+
+    /**
+     * Editable settings only, written as the block entity data of a dropped item: no position,
+     * no redstone state and no derived values, so torches with equal settings stack.
+     */
+    public CompoundTag saveSettings() {
+        final CompoundTag tag = new CompoundTag();
+        tag.putInt("XRange", this.xRange);
+        tag.putInt("ZRange", this.zRange);
+        tag.putInt("YRange", this.yRange);
+        tag.putInt("SpeedScaled", this.speedScaled);
+        tag.putInt("RedstoneMode", this.redstoneMode);
+        if (this.owner != null) {
+            tag.putString("Owner", this.owner);
+            if (this.ownerName != null) {
+                tag.putString("OwnerName", this.ownerName);
+            }
+            tag.putBoolean("OthersCanEdit", this.othersCanEdit);
+        }
+        return tag;
     }
 
     @Override

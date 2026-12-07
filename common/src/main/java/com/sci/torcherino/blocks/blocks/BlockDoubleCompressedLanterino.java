@@ -1,7 +1,12 @@
 /*
- * 本文件：二重压缩南瓜灯形态的加速火把。
- * 说明：注册名 blockdoublecompressedlanterino，继承 BlockLanterino，方块实体为 ×81；更高一档见 BlockTripleCompressedLanterino。
+ * Torcherino: Copyright (C) Moze_Intel, sci4me, NinjaPhenix
+ * Torcherino (modern versions): Copyright (C) 2022-2023 LukeGrahamLandry
+ * This file: Copyright (C) 2026 Huziyang520
+ *
+ * Modifications by Huziyang520, 2026.
+ * SPDX-License-Identifier: LGPL-3.0-only
  */
+
 package com.sci.torcherino.blocks.blocks;
 
 import com.sci.torcherino.blocks.tiles.TileDoubleCompressedTorcherino;

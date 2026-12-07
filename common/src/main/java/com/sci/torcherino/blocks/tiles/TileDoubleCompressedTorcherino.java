@@ -1,7 +1,12 @@
 /*
- * 本文件：二重压缩（第 2 级）加速火把的方块实体。
- * 说明：只覆写倍率 —— 基础速度 ×81。
+ * Torcherino: Copyright (C) Moze_Intel, sci4me, NinjaPhenix
+ * Torcherino (modern versions): Copyright (C) 2022-2023 LukeGrahamLandry
+ * This file: Copyright (C) 2026 Huziyang520
+ *
+ * Modifications by Huziyang520, 2026.
+ * SPDX-License-Identifier: LGPL-3.0-only
  */
+
 package com.sci.torcherino.blocks.tiles;
 
 import com.sci.torcherino.blocks.ModBlockEntities;

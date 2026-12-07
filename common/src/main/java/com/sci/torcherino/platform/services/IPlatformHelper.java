@@ -1,8 +1,8 @@
 /*
- * 本文件：平台能力接口（加载器无关）。
- * 说明：声明 common 需要的那点平台差异 —— 加载器名、模组是否加载、是否开发环境、配置目录、
- *      改装键状态发包，以及可视化编辑界面的开启/回传。
+ * Copyright (C) 2026 Huziyang520
+ * SPDX-License-Identifier: MIT
  */
+
 package com.sci.torcherino.platform.services;
 
 import com.sci.torcherino.blocks.tiles.TileTorcherino;
@@ -42,10 +42,7 @@ public interface IPlatformHelper {
     void sendModifierKeyToServer(boolean pressed);
 
     /**
-     * Asks the given player's client to open the Torcherino editor. Server side only.
-     *
-     * @param player      the player that right clicked the block.
-     * @param torcherino  the block entity whose values the editor should show.
+     * Asks the client of {@code player} to open the editor. Server side only.
      */
     void openTorcherinoScreen(ServerPlayer player, TileTorcherino torcherino);
 
@@ -55,11 +52,7 @@ public interface IPlatformHelper {
     void sendTorcherinoValues(BlockPos pos, int xRange, int zRange, int yRange, int speed, int redstoneMode);
 
     /**
-     * Sends an owner setting change to the server. Client side only, and only the owner of the
-     * Torcherino is allowed to send it - the server checks that again.
-     *
-     * @param unclaim when {@code true} the claim is dropped entirely and {@code othersCanEdit}
-     *                is ignored.
+     * Sends an owner setting change; only the owner may send it, and the server checks again.
      */
     void sendTorcherinoOwnerSettings(BlockPos pos, boolean othersCanEdit, boolean unclaim);
 

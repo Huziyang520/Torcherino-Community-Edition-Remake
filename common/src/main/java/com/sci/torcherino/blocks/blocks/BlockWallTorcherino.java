@@ -1,7 +1,12 @@
 /*
- * 本文件：基础加速火把的贴墙形态方块。
- * 说明：注册名 wall_blocktorcherino，继承 WallTorchBlock；与落地形态共用 TileTorcherino，不单独注册物品。
+ * Torcherino: Copyright (C) Moze_Intel, sci4me, NinjaPhenix
+ * Torcherino (modern versions): Copyright (C) 2022-2023 LukeGrahamLandry
+ * This file: Copyright (C) 2026 Huziyang520
+ *
+ * Modifications by Huziyang520, 2026.
+ * SPDX-License-Identifier: LGPL-3.0-only
  */
+
 package com.sci.torcherino.blocks.blocks;
 
 import com.sci.torcherino.blocks.tiles.TileTorcherino;
@@ -19,7 +24,10 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.redstone.Orientation;
+
+import java.util.List;
 
 /**
  * Wall mounted Torcherino. Shares {@link TileTorcherino} with the floor variant.
@@ -44,6 +52,13 @@ public class BlockWallTorcherino extends WallTorchBlock implements EntityBlock {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return TorcherinoSupport.serverTicker(level);
+    }
+
+    @Override
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        final List<ItemStack> drops = super.getDrops(state, params);
+        TorcherinoSupport.stampDrops(params, drops);
+        return drops;
     }
 
     @Override

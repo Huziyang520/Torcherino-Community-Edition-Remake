@@ -1,7 +1,12 @@
 /*
- * 本文件：服务端保存的「改装键（左 Shift）」按下状态表。
- * 说明：客户端按键状态变化时发包，服务端记在这里，右键火把时用来判断是切范围还是切速度。
+ * Torcherino: Copyright (C) Moze_Intel, sci4me, NinjaPhenix
+ * Torcherino (modern versions): Copyright (C) 2022-2023 LukeGrahamLandry
+ * This file: Copyright (C) 2026 Huziyang520
+ *
+ * Modifications by Huziyang520, 2026.
+ * SPDX-License-Identifier: LGPL-3.0-only
  */
+
 package com.sci.torcherino;
 
 import net.minecraft.world.entity.player.Player;
@@ -11,10 +16,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Server side record of the client's modifier key state.
- *
- * <p>Entries are keyed by player UUID and removed explicitly when a player disconnects,
- * so a long running server does not accumulate stale entries.</p>
+ * Server side record of the client's modifier key state, keyed by player UUID and cleared on
+ * disconnect so a long running server keeps no stale entries.
  */
 public final class TorcherinoKeyStates {
 

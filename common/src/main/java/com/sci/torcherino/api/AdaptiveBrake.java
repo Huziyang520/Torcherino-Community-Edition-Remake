@@ -1,3 +1,8 @@
+/*
+ * Copyright (C) 2026 Huziyang520
+ * SPDX-License-Identifier: MIT
+ */
+
 package com.sci.torcherino.api;
 
 import com.sci.torcherino.Constants;
@@ -6,18 +11,9 @@ import com.sci.torcherino.TorcherinoConfig;
 import net.minecraft.server.level.ServerLevel;
 
 /**
- * Adaptive brake: keeps the server tick bounded by scaling the acceleration work down while
- * the server is already too slow.
- *
- * <p>The tick duration is measured from inside the acceleration core itself, so no server
- * internals or loader specific APIs are involved: every Torcherino is ticked exactly once per
- * server tick, and the gap between two such ticks is the duration of the tick in between.
- * The measurement is taken once per tick, by whichever Torcherino ticks first, and every
- * Torcherino of that tick then uses the same divisor.</p>
- *
- * <p><b>Disabled by default.</b> While {@code general.adaptiveThrottle} is off,
- * {@link #divisor(ServerLevel)} returns {@code 1} and nothing is scaled, so the configured
- * speed is played back exactly as written.</p>
+ * Scales the acceleration down while the server tick is already too slow. The tick duration is
+ * measured inside the core (the gap between two torch ticks), so no server or loader internals are
+ * involved. Disabled by default: {@link #divisor(ServerLevel)} then returns {@code 1}.
  */
 public final class AdaptiveBrake {
 

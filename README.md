@@ -22,16 +22,16 @@ Release history and past changes: see [changelogs.md](changelogs.md).
 - **Four power tiers** — normal, **Compressed ×9**, **Double Compressed ×81** and **Triple Compressed ×729**.
 - **Three shapes** — the Torcherino torch, which can be placed on the ground or against a wall; the pumpkin-shaped **Jack o'Lanterino**; and the hanging **Lanterino** lantern.
 - **Redstone control** — redstone behaviour is configurable, with four modes: `Normal`, `Inverted`, `Ignored` and `Always off`.
-- **Settings are remembered** — area, speed, redstone mode and ownership information are preserved when the block is broken and placed again.
+- **Settings are remembered** — area, speed, redstone mode and ownership information are preserved when the block is broken and placed again. Only those settings are stored on the item, so torches with equal settings stack; set `general.clearConfigOnBreak` to drop them blank instead.
 - **Blacklist** — server owners can specify which blocks or machines must never be accelerated.
 - **Owner system (off by default)** — when enabled, the player who places a Torcherino becomes its owner. The owner can control whether others may edit its settings or remove the claim entirely.
-- **Editor** — right-click opens an editor with four sliders (speed, X range, Z range and Y range), plus a redstone mode button. The editor can be disabled in favour of the classic quick interaction.
+- **Editor** — right-click opens an editor with four sliders (speed, X range, Z range and Y range), a redstone mode button and a `Reset` button that returns every value to 0. The editor can be disabled in favour of the classic quick interaction.
 - **Translated** — the editor, on-screen status text and messages follow your game language. Supported languages include English, Chinese, Russian, German, Japanese, French, Spanish, Brazilian Portuguese and Korean.
 
 ### How to use
 
 1. Place a Torcherino on the ground. Placing it against a wall automatically selects the wall variant, just like a vanilla torch.
-2. **Right-click** the Torcherino to open the **editor**. It contains four sliders — speed, X range, Z range and Y range — plus a redstone mode button. Close the editor to apply your settings; the values are stored in the block.
+2. **Right-click** the Torcherino to open the **editor**. It contains four sliders — speed, X range, Z range and Y range — a redstone mode button and a `Reset` button. Close the editor to apply your settings; the values are stored in the block.
 
    **Sneak-right-click never opens the editor**, preserving the vanilla interaction for placing blocks next to a Torcherino.
 3. Choose one of the **four redstone modes**:
@@ -113,6 +113,7 @@ Keys in `torcherino-server.toml`:
 | `general.probabilisticRandomTick` | `true` | **Changes the acceleration model. Enabled by default since 1.4.1.** Uses a single probabilistic random tick instead of a burst of random ticks |
 | `general.ownerOnlyWhenOnline` | `false` | Accelerate only while the placing player is online |
 | `general.statsLogIntervalSeconds` | `0` | Interval between diagnostic log entries, in seconds. `0` = silent |
+| `general.clearConfigOnBreak` | `false` | Drop a broken Torcherino without its settings |
 | `blacklist.blacklistedBlocks` | `[]` | Blocks that must not be accelerated, specified as `modid:name` |
 | `blacklist.blacklistedTiles` | `[]` | Fully qualified class names of block entities that must not be accelerated |
 
@@ -158,6 +159,8 @@ All the performance options described below are **disabled by default**. With th
 
 **`general.statsLogIntervalSeconds` (diagnostic log interval)** — Every N seconds, the server log receives a diagnostic line reporting the work requested by the acceleration loop: scanned positions, extra random ticks, extra block entity ticks, skipped sections, the current brake divisor and the remaining global budget. This helps distinguish problems caused by the mod from those caused by a particular machine. The default value, `0`, disables these log entries.
 
+**`general.clearConfigOnBreak` (clear the settings on break)** — Off by default: a broken Torcherino keeps its speed, ranges, redstone mode and owner on the dropped item, so it can be moved without reconfiguring it, and torches with equal settings stack in one inventory slot. Enable it to drop a blank torch instead.
+
 ### Adaptive brake
 
 `general.adaptiveThrottle` (default: `false`) is the automatic counterpart to the fixed acceleration cap. Instead of enforcing a fixed budget, it measures the server's actual tick duration:
@@ -196,11 +199,12 @@ English (US/GB), Simplified Chinese, Traditional Chinese (Taiwan and Hong Kong/M
 
 ### License and credits
 
-Licensed under the **GNU Affero General Public License v3.0** — see [LICENSE](LICENSE).
+Licensed under the **GNU Lesser General Public License v3.0** — see [LICENSE](LICENSE). Source files
+whose header says `SPDX-License-Identifier: MIT` are additionally available under the MIT License.
 
-- **Scitoshi Nakayobro** — original Torcherino author.
+- **Moze_Intel**, **Scitoshi Nakayobro (sci4me)**, **NinjaPhenix** — original Torcherino.
 - **LukeGrahamLandry** — maintainer of Torcherino for newer Minecraft versions.
-- **artiks4471** — Torcherino Community Edition author.
+- **artiks4471** — Torcherino Community Edition: thanks for the design ideas.
 - **Huziyang520** — Torcherino Community Edition Remake.
 
 Feedback and suggestions: <https://github.com/Huziyang520/Torcherino-Community-Edition-Remake/issues> | <https://issue.mengcai.online/>
@@ -221,15 +225,15 @@ Feedback and suggestions: <https://github.com/Huziyang520/Torcherino-Community-E
 - **四个等级** —— 普通、**压缩 ×9**、**二重压缩 ×81**、**三重压缩 ×729**，越压缩越猛。
 - **三种类型** —— 加速火把（可以插地上，也可以贴墙）、南瓜外形的**加速南瓜灯**，以及可挂在天花板下的**加速灯笼**。
 - **红石可控** —— 给加速火把通上红石信号，它就立刻停止工作；断掉信号又恢复。
-- **状态保留** —— 范围、速度和红石状态都会保存，拆下来再放回去还是原来的设置，不会重置。
+- **状态保留** —— 范围、速度和红石状态都会保存，拆下来再放回去还是原来的设置。物品上只存这些设置，所以设置相同的火把可以堆叠；想让破坏后得到空白火把，把 `general.clearConfigOnBreak` 打开。
 - **黑名单** —— 服主/房主可以指定哪些方块 / 机器不许被加速。
 - **所有者系统（默认关闭）** —— 打开后，放置者成为所有者，可切换「他人可改」或取消认领。
-- **编辑界面** —— 右键方块打开界面，四条滑条（速度 / X / Z / Y 范围）加一个红石模式按钮；不想要界面也可以在配置里换回经典快捷操作。
+- **编辑界面** —— 右键方块打开界面，四条滑条（速度 / X / Z / Y 范围）、一个红石模式按钮，以及一个把全部数值归零的「重置」按钮；不想要界面也可以在配置里换回经典快捷操作。
 
 ### 怎么用
 
 1. 手持加速火把，对着地面右键放下（对着墙放则会变成贴墙形态）。
-2. **右键**它：打开**可视化编辑界面**。界面里有四条滑条 —— 速度、X 轴范围、Z 轴范围、Y 轴范围 —— 外加一个红石模式按钮；调完关掉界面立刻生效，数值保存在方块里（拆掉再放回不丢）。
+2. **右键**它：打开**可视化编辑界面**。界面里有四条滑条 —— 速度、X 轴范围、Z 轴范围、Y 轴范围 —— 外加一个红石模式按钮和一个「重置」按钮；调完关掉界面立刻生效，数值保存在方块里（拆掉再放回不丢）。
 
    **潜行时右键不会打开界面**（保持原版行为），方便你在它旁边正常放方块。
 3. **红石模式共四档**：`正常`（有红石信号就停止）、`反向`（有红石信号才工作）、`忽略红石`（一直工作）、`始终关闭`。
@@ -305,6 +309,7 @@ Feedback and suggestions: <https://github.com/Huziyang520/Torcherino-Community-E
 | `general.probabilisticRandomTick` | `true` | **不同模型，自 1.4.1 起默认开启。** 用一次原版式随机刻取代整串补刻 |
 | `general.ownerOnlyWhenOnline` | `false` | 只有放置者在线时才加速 |
 | `general.statsLogIntervalSeconds` | `0` | 诊断日志间隔（秒）；`0` = 不输出 |
+| `general.clearConfigOnBreak` | `false` | 破坏时清空配置，掉落空白火把 |
 | `blacklist.blacklistedBlocks` | `[]` | 禁止被加速的方块，格式 `modid:name` |
 | `blacklist.blacklistedTiles` | `[]` | 禁止被加速的机器的类全限定名 |
 
@@ -348,6 +353,8 @@ Feedback and suggestions: <https://github.com/Huziyang520/Torcherino-Community-E
 
 **`general.statsLogIntervalSeconds`（统计日志间隔）** —— 诊断用。每 N 秒向服务器日志输出一行：加速循环实际要求了多少工作（扫描位置数、实际补刻次数、方块实体补刻次数、整段跳过的区块段数、当前刹车倍率、剩余全局额度）。用来区分"是这个模组的问题"还是"是这台机器的问题"。`0`（默认）不输出。
 
+**`general.clearConfigOnBreak`（破坏时清空配置）** —— 默认关闭：破坏后的火把会在物品上保留速度、范围、红石模式与所有者，搬走不用重设，设置相同的火把可以叠在一格；打开后破坏只掉落一个空白火把。
+
 ### 自适应刹车
 
 `general.adaptiveThrottle`（默认 `false`）是上面那个上限的"自动版"，不给固定数字，而是看服务器实际在干什么：
@@ -380,11 +387,12 @@ Feedback and suggestions: <https://github.com/Huziyang520/Torcherino-Community-E
 
 ### 许可与署名
 
-本项目以 **GNU Affero General Public License v3.0** 授权 —— 见 [LICENSE](LICENSE)。
+本项目以 **GNU Lesser General Public License v3.0** 授权 —— 见 [LICENSE](LICENSE)。文件头标注
+`SPDX-License-Identifier: MIT` 的源码文件同时可按 MIT 许可使用。
 
-- **Scitoshi Nakayobro** —— 加速火把原作者。
+- **Moze_Intel**、**Scitoshi Nakayobro（sci4me）**、**NinjaPhenix** —— 加速火把原作者。
 - **LukeGrahamLandry** —— 高版本加速火把维护者。
-- **artiks4471** —— 加速火把社区版作者。
+- **artiks4471** —— 加速火把社区版作者，致谢其创意。
 - **Huziyang520** —— 加速火把社区版重制版。
 
 反馈与建议：<https://github.com/Huziyang520/Torcherino-Community-Edition-Remake/issues> | <https://issue.mengcai.online/>

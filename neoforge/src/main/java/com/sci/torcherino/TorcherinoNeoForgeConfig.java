@@ -1,7 +1,8 @@
 /*
- * 本文件：NeoForge 侧的配置注册。
- * 说明：两个文件（CLIENT / SERVER）交给容器登记，事件里把值同步回 TorcherinoConfig 的静态字段。
+ * Copyright (C) 2026 Huziyang520
+ * SPDX-License-Identifier: MIT
  */
+
 package com.sci.torcherino;
 
 import net.neoforged.fml.ModContainer;

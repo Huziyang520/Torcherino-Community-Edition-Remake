@@ -1,17 +1,29 @@
 /*
- * 本文件：火把方块族的包内共用小工具。
- * 说明：红石状态刷新与服务端 ticker 的构造，供 11 个方块类复用；包私有，不对外暴露。
+ * Torcherino: Copyright (C) Moze_Intel, sci4me, NinjaPhenix
+ * Torcherino (modern versions): Copyright (C) 2022-2023 LukeGrahamLandry
+ * This file: Copyright (C) 2026 Huziyang520
+ *
+ * Modifications by Huziyang520, 2026.
+ * SPDX-License-Identifier: LGPL-3.0-only
  */
+
 package com.sci.torcherino.blocks.blocks;
 
 import com.sci.torcherino.TorcherinoConfig;
 import com.sci.torcherino.blocks.tiles.TileTorcherino;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+
+import java.util.List;
 
 /**
  * Small shared helpers for the Torcherino block family. Lives in the same package as
@@ -37,13 +49,8 @@ final class TorcherinoSupport {
     }
 
     /**
-     * Remembers who placed the Torcherino, which is what the optional owner gate reads. The
-     * player reference is never kept: only the UUID and, for display, the name at that moment.
-     *
-     * <p>A claim is never taken over by placing the block again: the item carries the block
-     * entity data of the Torcherino it was broken from (loot table {@code copy_nbt}), that data
-     * is applied before this hook runs, and an existing owner wins. The owner only changes
-     * when the original owner uses "unclaim" in the editor.</p>
+     * Records the placer; only the UUID and the display name are kept, never the player. An existing
+     * claim wins: the dropped item carries the block entity data, which is applied before this runs.
      */
     static void recordOwner(Level level, BlockPos pos, LivingEntity placer) {
         if (level.isClientSide() || placer == null) {
@@ -56,6 +63,24 @@ final class TorcherinoSupport {
         }
         if (level.getBlockEntity(pos) instanceof TileTorcherino torcherino && torcherino.getOwnerId() == null) {
             torcherino.setOwner(placer.getUUID(), placer.getName().getString());
+        }
+    }
+
+    /**
+     * Keeps the settings of a broken Torcherino, but nothing else: the loot table copies the whole
+     * block entity tag, whose position and redstone state made every drop a unique item.
+     */
+    static void stampDrops(LootParams.Builder params, List<ItemStack> drops) {
+        if (!(params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof TileTorcherino torcherino)) {
+            return;
+        }
+        final boolean keepSettings = !TorcherinoConfig.clearConfigOnBreak && torcherino.hasStoredSettings();
+        for (ItemStack stack : drops) {
+            stack.remove(DataComponents.BLOCK_ENTITY_DATA);
+            if (keepSettings) {
+                stack.set(DataComponents.BLOCK_ENTITY_DATA,
+                        TypedEntityData.of(torcherino.getType(), torcherino.saveSettings()));
+            }
         }
     }
 

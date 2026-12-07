@@ -1,7 +1,12 @@
 /*
- * 本文件：基础加速火把的落地形态方块。
- * 说明：注册名 blocktorcherino，继承 TorchBlock；负责挂方块实体、红石刷新，贴墙形态见 BlockWallTorcherino。
+ * Torcherino: Copyright (C) Moze_Intel, sci4me, NinjaPhenix
+ * Torcherino (modern versions): Copyright (C) 2022-2023 LukeGrahamLandry
+ * This file: Copyright (C) 2026 Huziyang520
+ *
+ * Modifications by Huziyang520, 2026.
+ * SPDX-License-Identifier: LGPL-3.0-only
  */
+
 package com.sci.torcherino.blocks.blocks;
 
 import com.sci.torcherino.blocks.tiles.TileTorcherino;
@@ -19,14 +24,14 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.redstone.Orientation;
 
+import java.util.List;
+
 /**
- * Floor standing Torcherino.
- *
- * <p>Minecraft splits floor and wall torches into {@code TorchBlock} and
- * {@code WallTorchBlock}; the matching wall block is {@link BlockWallTorcherino} and the
- * item is a {@code StandingAndWallBlockItem}, so placement picks the right variant.</p>
+ * Floor standing torch. Minecraft splits floor and wall torches, so the wall variant is
+ * {@link BlockWallTorcherino} and the item is a {@code StandingAndWallBlockItem}.
  */
 public class BlockTorcherino extends TorchBlock implements EntityBlock {
 
@@ -48,6 +53,13 @@ public class BlockTorcherino extends TorchBlock implements EntityBlock {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return TorcherinoSupport.serverTicker(level);
+    }
+
+    @Override
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        final List<ItemStack> drops = super.getDrops(state, params);
+        TorcherinoSupport.stampDrops(params, drops);
+        return drops;
     }
 
     @Override

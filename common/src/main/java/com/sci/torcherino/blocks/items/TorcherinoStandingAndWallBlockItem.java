@@ -1,8 +1,8 @@
 /*
- * 本文件：火把系列（Torcherino）的物品形态，地火把与墙火把共用一件物品。
- * 说明：只是给 StandingAndWallBlockItem 加一行「所有者」提示 —— 方块被破坏时掉落物会带上
- *      BlockEntityTag，所有者信息就在里面，见 OwnerTooltip。
+ * Copyright (C) 2026 Huziyang520
+ * SPDX-License-Identifier: MIT
  */
+
 package com.sci.torcherino.blocks.items;
 
 import net.minecraft.core.Direction;
@@ -18,10 +18,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Wall aware torch item that keeps showing the owner of the Torcherino it was broken from.
- *
- * <p>Only the tooltip is added; placing the block is untouched, and the recorded owner is
- * restored by the ordinary {@code BlockEntityTag} path of {@code BlockItem}.</p>
+ * Wall aware torch item that shows the owner of the torch it was broken from. Only the tooltip is
+ * added; the owner is restored by the ordinary {@code BlockEntityTag} path.
  */
 public class TorcherinoStandingAndWallBlockItem extends StandingAndWallBlockItem {
 

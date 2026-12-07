@@ -1,3 +1,8 @@
+/*
+ * Copyright (C) 2026 Huziyang520
+ * SPDX-License-Identifier: MIT
+ */
+
 package com.sci.torcherino.api;
 
 import net.minecraft.server.level.ServerLevel;

@@ -1,8 +1,8 @@
 /*
- * 本文件：Fabric 侧模组入口。
- * 说明：onInitialize 里先登记配置（Forge Config API Port 承接两个 TOML），再做方块 / 方块实体 /
- *      网络 / 事件注册，最后调用 Torcherino.init()。配方条件用 Fabric 自己的条件类型登记。
+ * Copyright (C) 2026 Huziyang520
+ * SPDX-License-Identifier: MIT
  */
+
 package com.sci.torcherino;
 
 import com.mojang.serialization.Codec;
@@ -55,11 +55,8 @@ public class TorcherinoFabric implements ModInitializer {
     }
 
     /**
-     * Recipe condition used by {@code data/torcherino/recipe}.
-     *
-     * <p>Fabric evaluates {@code fabric:load_conditions} while the data pack loads. An id
-     * that nobody registered makes Fabric log "Unknown recipe condition" and skip the
-     * recipe.</p>
+     * Recipe condition for {@code fabric:load_conditions}. An unregistered id makes Fabric skip the
+     * recipe, so the id has to be registered here.
      */
     private static void registerRecipeConditions() {
         ResourceConditions.register(ConfigCondition.TYPE);

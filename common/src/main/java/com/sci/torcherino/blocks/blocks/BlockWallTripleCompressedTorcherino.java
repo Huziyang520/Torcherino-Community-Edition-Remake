@@ -1,7 +1,12 @@
 /*
- * 本文件：三重压缩加速火把的贴墙形态方块。
- * 说明：注册名 wall_blocktriplecompressedtorcherino，共用 ×729 的方块实体，不单独注册物品。
+ * Torcherino: Copyright (C) Moze_Intel, sci4me, NinjaPhenix
+ * Torcherino (modern versions): Copyright (C) 2022-2023 LukeGrahamLandry
+ * This file: Copyright (C) 2026 Huziyang520
+ *
+ * Modifications by Huziyang520, 2026.
+ * SPDX-License-Identifier: LGPL-3.0-only
  */
+
 package com.sci.torcherino.blocks.blocks;
 
 import com.sci.torcherino.blocks.tiles.TileTripleCompressedTorcherino;

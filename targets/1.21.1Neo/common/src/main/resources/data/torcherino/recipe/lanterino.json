@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "torcherino:blocklanterino",
+  "ingredients": [
+    {
+      "item": "minecraft:pumpkin"
+    },
+    {
+      "item": "torcherino:blocktorcherino"
+    }
+  ],
+  "result": {
+    "id": "torcherino:blocklanterino",
+    "count": 1
+  }
+}

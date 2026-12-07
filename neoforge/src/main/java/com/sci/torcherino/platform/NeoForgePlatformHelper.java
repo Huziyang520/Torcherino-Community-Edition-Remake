@@ -1,7 +1,8 @@
 /*
- * 本文件：IPlatformHelper 的 NeoForge 实现。
- * 说明：平台信息走 FML 的公开入口（26.x 禁止静态调 FMLLoader.getDist），发包转交 payload 体系。
+ * Copyright (C) 2026 Huziyang520
+ * SPDX-License-Identifier: MIT
  */
+
 package com.sci.torcherino.platform;
 
 import com.sci.torcherino.blocks.tiles.TileTorcherino;

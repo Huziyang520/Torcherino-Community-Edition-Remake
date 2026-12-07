@@ -1,0 +1,73 @@
+/*
+ * Copyright (C) 2026 Huziyang520
+ * SPDX-License-Identifier: MIT
+ */
+
+package com.sci.torcherino;
+
+import com.sci.torcherino.blocks.ModBlockEntities;
+import com.huziyang.neoconfigurationscreenport.forge.ConfigScreenRegistration;
+import com.sci.torcherino.blocks.ModBlocks;
+import com.sci.torcherino.client.TorcherinoForgeClientEvents;
+import com.sci.torcherino.network.TorcherinoNetwork;
+import com.sci.torcherino.platform.ForgeRegistrationHelper;
+import com.sci.torcherino.platform.Services;
+import com.sci.torcherino.platform.TorcherinoConfigCondition;
+
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.crafting.CraftingHelper;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLLoader;
+
+/**
+ * Forge entry point.
+ */
+@Mod(Constants.MOD_ID)
+public class TorcherinoForge {
+
+    public TorcherinoForge() {
+        final IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
+
+        ForgeRegistrationHelper.init(modEventBus);
+
+        // Recipe condition used by data/torcherino/recipes. Without it Forge logs
+        // "Unknown condition type: torcherino:config" and drops the recipe entirely.
+        // CraftingHelper.register only stores the serializer in a static map, so calling
+        // it here (mod construction time) is fine.
+        CraftingHelper.register(new TorcherinoConfigCondition.Serializer());
+
+        ModBlocks.register(Services.REGISTRATION);
+        ModBlockEntities.register(Services.REGISTRATION);
+        TorcherinoNetwork.register();
+
+        // Configuration through Forge's own config system: that is the only kind Configured
+        // picks up, and it replaces the bundled TOML reader on this loader. Registering it
+        // here (mod construction time) is required, the values arrive later through
+        // ModConfigEvent.
+        TorcherinoForgeConfig.register(modEventBus);
+
+        modEventBus.addListener(this::commonSetup);
+        modEventBus.addListener(TorcherinoForgeEvents::onBuildCreativeTabContents);
+
+        MinecraftForge.EVENT_BUS.addListener(TorcherinoForgeEvents::onRightClickBlock);
+
+        // Client only listeners are registered behind a dist guard so that the client
+        // only classes are never loaded on a dedicated server.
+        if (FMLLoader.getDist().isClient()) {
+            modEventBus.addListener(TorcherinoForgeClientEvents::onClientSetup);
+            // Chat notice about the recipe switches, printed once per world join.
+            MinecraftForge.EVENT_BUS.addListener(TorcherinoForgeClientEvents::onLoggedIn);
+
+            // The mod list config button, backed by Neo Configuration Screen Port. Registered
+            // behind the dist guard because the extension point is client only.
+            ConfigScreenRegistration.register(Constants.MOD_ID);
+        }
+    }
+
+    private void commonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(Torcherino::init);
+    }
+}

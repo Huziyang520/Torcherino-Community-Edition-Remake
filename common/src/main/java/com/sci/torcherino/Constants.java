@@ -1,7 +1,8 @@
 /*
- * 本文件：模组级常量。
- * 说明：集中存放 modId、显示名与统一日志器。
+ * Copyright (C) 2026 Huziyang520
+ * SPDX-License-Identifier: MIT
  */
+
 package com.sci.torcherino;
 
 import org.slf4j.Logger;

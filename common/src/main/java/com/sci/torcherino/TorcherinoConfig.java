@@ -1,19 +1,21 @@
 /*
- * 本文件：配置字段（加载器无关的唯一读写面）。
- * 说明：值的定义、落盘与界面都在 TorcherinoConfigSpec 里；本类只保留静态字段与常量，
- *      以 {@code gui} / {@code general} / {@code blacklist} 三段对应两个 TOML 文件。
+ * Torcherino: Copyright (C) Moze_Intel, sci4me, NinjaPhenix
+ * Torcherino (modern versions): Copyright (C) 2022-2023 LukeGrahamLandry
+ * This file: Copyright (C) 2026 Huziyang520
+ *
+ * Derived portions stay under LGPL-3.0-only; additions and modifications are MIT.
+ * See LICENSE for both texts.
+ * SPDX-License-Identifier: LGPL-3.0-only AND MIT
  */
+
 package com.sci.torcherino;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Loader independent configuration values.
- *
- * <p>The split exists because the two halves have completely different owners and
- * lifetimes: {@code gui.*} is a local client preference, while the recipe switches and the
- * blacklist are read by the server when the data pack loads.</p>
+ * Loader independent configuration values. {@code gui.*} is a client preference; the recipe switches
+ * and the blacklist are read by the server while the data pack loads.
  */
 public final class TorcherinoConfig {
 
@@ -55,32 +57,24 @@ public final class TorcherinoConfig {
 
     /** Is the cheap recipe used instead of the nether star one? */
     public static boolean overPoweredRecipe = true;
-    /** Is the recipe for the Compressed Torcherino enabled? On by default since 1.4.0. */
+    /** Is the recipe for the Compressed Torcherino enabled? */
     public static boolean compressedTorcherino = true;
-    /** Only takes effect if Compressed Torcherinos are enabled. On by default since 1.4.0. */
+    /** Only takes effect if Compressed Torcherinos are enabled. */
     public static boolean doubleCompressedTorcherino = true;
-    /** Only takes effect if Compressed and Double Compressed Torcherinos are enabled. On by default since 1.4.0. */
+    /** Only takes effect if Compressed and Double Compressed Torcherinos are enabled. */
     public static boolean tripleCompressedTorcherino = true;
     /**
-     * Switch of the per Torcherino cap below. {@code false} (default) means the cap is not
-     * used at all, which is the uncapped behaviour of 1.4.0 and earlier.
+     * Switch of the per Torcherino cap below. {@code false} (default) leaves the cap unused.
      */
     public static boolean maxAcceleratedTicksEnabled = false;
     /**
-     * Hard cap of acceleration calls (extra random ticks plus block entity ticks) a single
-     * Torcherino may spend per server tick, only read while the switch above is on. The
-     * default is the recommended starting point; {@code 0} still means unlimited, in case
-     * someone wants the switch to have no effect. A positive value stops the scan of that
-     * Torcherino once the budget is used up. Blocks are not skipped permanently: the scan
-     * starts at a rotating section, so every part of the area still gets its turn.
+     * Cap of acceleration calls per torch per tick, only read while the switch above is on. {@code 0}
+     * means unlimited. The scan rotates its starting section, so no part of the area is starved.
      */
     public static int maxAcceleratedTicksPerTick = 16384;
     /**
-     * Adaptive brake. {@code false} (default) plays the configured speed back exactly as
-     * written, which is the behaviour of every release up to now. When switched on, a
-     * Torcherino divides its rounds while the server tick is slower than 50 ms and returns
-     * to full speed as soon as it recovers, which keeps the server playable instead of
-     * letting a large area or a high tier eat the whole tick.
+     * Divides the rounds while the server tick is slower than the threshold. Off plays the configured
+     * speed back exactly as written.
      */
     public static boolean adaptiveThrottle = false;
     /**
@@ -89,10 +83,8 @@ public final class TorcherinoConfig {
      */
     public static boolean maxAcceleratedTicksGlobalEnabled = false;
     /**
-     * Hard cap of acceleration calls the whole mod may spend per server tick, shared by every
-     * Torcherino and divided over the ones that scanned in the previous tick. Only read while
-     * the switch above is on; {@code 0} means unlimited. The default is the recommended
-     * starting point for a server where the per Torcherino cap is not enough.
+     * Cap of acceleration calls for the whole mod per tick, shared over the torches that scanned in the
+     * previous tick. Only read while the switch above is on; {@code 0} means unlimited.
      */
     public static int maxAcceleratedTicksPerTickGlobal = 65536;
     /** Tick duration above which the adaptive brake starts scaling down; 50 ms = TPS 20. */
@@ -100,39 +92,32 @@ public final class TorcherinoConfig {
     /** Upper bound of the adaptive brake divisor, so a stuck server cannot scale to zero. */
     public static int adaptiveThrottleMaxDivisor = 256;
     /**
-     * Saturation skip. {@code false} (default) plays the configured speed back everywhere.
-     * When switched on, a position whose block and six neighbours stayed the same for a
-     * couple of ticks is capped at one call per tick until something around it changes,
-     * which stops saturated farms from eating the whole tick. It lowers the configured rate,
-     * which is why it is off by default.
+     * Caps positions that stopped changing at one call per tick. Lowers the configured rate, so it is
+     * off by default.
      */
     public static boolean skipSaturatedPositions = false;
     /**
-     * Probabilistic random ticks. {@code true} (default since 1.4.1, user decision: this one is
-     * important enough to be on out of the box) turns the burst of {@code randomTick} calls per
-     * position into a single call with the probability {@code rounds * randomTickSpeed / 4096} -
-     * the vanilla random tick model scaled by the configured multiplier. The expected growth
-     * matches, while the cost per tick becomes proportional to the number of positions instead
-     * of positions x multiplier. Set it to {@code false} to get the call by call behaviour of
-     * the releases before it.
+     * One call with probability {@code rounds * randomTickSpeed / 4096} instead of {@code rounds} calls:
+     * same expected rate, cost independent of the multiplier.
      */
     public static boolean probabilisticRandomTick = true;
     /**
-     * Owner system master switch, server side. {@code false} (default) means placing a
-     * Torcherino never claims it: no owner is recorded, the editor shows no owner row and no
-     * owner buttons, and everybody may edit. Already claimed Torcherinos keep their stored
-     * owner (the data is never cleared); they are simply ignored while the switch is off, so
-     * turning it back on restores the old claims.
+     * Master switch. Off: nothing is claimed, everybody may edit, no owner row. Stored claims are kept
+     * and simply ignored until the switch is back on.
      */
     public static boolean ownerSystem = false;
     /**
-     * Owner gate for servers: when on, a Torcherino only accelerates while the player who
-     * placed it is online. Off by default, and ignored for Torcherinos without a recorded
-     * owner (for example ones placed before this option existed).
+     * Owner gate: a Torcherino only accelerates while its recorded owner is online. Off by default,
+     * and ignored for Torcherinos that have no owner.
      */
     public static boolean ownerOnlyWhenOnline = false;
     /** Seconds between two diagnostic log lines of the acceleration loop; 0 = silent. */
     public static int statsLogIntervalSeconds = 0;
+    /**
+     * Drops a broken Torcherino without its settings. Off by default: the settings travel with the
+     * item, so a torch can be moved without reconfiguring it.
+     */
+    public static boolean clearConfigOnBreak = false;
 
     /**
      * @return the per Torcherino cap that is really in effect: {@code 0} while the switch is
@@ -157,12 +142,7 @@ public final class TorcherinoConfig {
     }
 
     /**
-     * Reads one of the boolean switches by name. Used by the recipe conditions of both
-     * loaders, which have to answer "is this switch set to the expected value" while the
-     * data pack is loading.
-     *
-     * @param name the key as written in the recipe JSON, e.g. {@code overPoweredRecipe}.
-     * @return the current value, or {@code false} for an unknown name.
+     * Reads a boolean switch by name for the recipe conditions. Unknown names answer {@code false}.
      */
     public static boolean flag(String name) {
         return switch (name) {

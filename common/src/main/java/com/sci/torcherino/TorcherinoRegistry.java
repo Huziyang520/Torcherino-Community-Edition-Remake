@@ -1,7 +1,12 @@
 /*
- * 本文件：运行时的加速黑名单。
- * 说明：把配置 / 代码里的字符串解析成方块或方块实体类并登记；加速核心每 tick 用它跳过不该被加速的对象。
+ * Torcherino: Copyright (C) Moze_Intel, sci4me, NinjaPhenix
+ * Torcherino (modern versions): Copyright (C) 2022-2023 LukeGrahamLandry
+ * This file: Copyright (C) 2026 Huziyang520
+ *
+ * Modifications by Huziyang520, 2026.
+ * SPDX-License-Identifier: LGPL-3.0-only
  */
+
 package com.sci.torcherino;
 
 import com.sci.torcherino.api.AccelerationCache;
@@ -22,12 +27,8 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Runtime blacklist used by the acceleration core.
- *
- * <p>String semantics: an entry containing a
- * colon is treated as {@code modid:unlocalized} and resolved against the block
- * registry, while an entry without a colon is treated as a fully qualified
- * BlockEntity class name.</p>
+ * Runtime blacklist of the acceleration core. An entry with a colon is {@code modid:block}; without
+ * one it is a fully qualified block entity class name.
  */
 public final class TorcherinoRegistry {
 

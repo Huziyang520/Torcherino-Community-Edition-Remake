@@ -1,3 +1,11 @@
+/*
+ * Torcherino: Copyright (C) Moze_Intel, sci4me, NinjaPhenix
+ * Torcherino (modern versions): Copyright (C) 2022-2023 LukeGrahamLandry
+ * This file: Copyright (C) 2026 Huziyang520
+ *
+ * Modifications by Huziyang520, 2026.
+ * SPDX-License-Identifier: LGPL-3.0-only
+ */
 
 package com.sci.torcherino.blocks;
 
@@ -42,18 +50,9 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * All blocks and block items of the mod.
- *
- * <p>Minecraft separates floor and wall torches, so the four Torcherino tiers are eight
- * blocks ({@code blockX} plus {@code wall_blockX}) while the four Lanterino variants are
- * ordinary carved pumpkins. The wall variants have no item of their own - the torch item
- * places both through {@link StandingAndWallBlockItem}.</p>
- *
- * <p><b>Every instance is created lazily</b>, inside the supplier handed to the loader.
- * {@code Block}'s constructor writes to {@code BuiltInRegistries.BLOCK} through
- * {@code createIntrusiveHolder}, so instantiating a block here - while the mod
- * constructor runs and the registry is frozen - throws
- * {@code IllegalStateException: Registry is already frozen}.</p>
+ * Blocks and block items of the mod. Instances are built inside the loader's supplier because
+ * {@code Block}'s constructor touches {@code BuiltInRegistries}, which throws "frozen" when the
+ * registry is closed.
  */
 public final class ModBlocks {
 
@@ -193,12 +192,8 @@ public final class ModBlocks {
     }
 
     /**
-     * All blocks of this mod, resolved on demand. Used by the client render layer setup.
-     *
-     * <p>Without an explicit render layer every custom block falls back to
-     * {@code RenderType.solid()}. The torch textures are 16x16 with 236 fully
-     * transparent pixels, so a solid layer paints those pixels black instead of
-     * discarding them, which is why the torches showed up as black slabs.</p>
+     * Blocks of this mod, for the client render layer setup: without a cutout layer the transparent
+     * torch pixels are painted black.
      */
     public static List<Block> blocksForRendering() {
         final List<Block> resolved = new ArrayList<>(BLOCKS.size());
@@ -265,8 +260,8 @@ public final class ModBlocks {
     }
 
     /**
-     * Torch like blocks are popped off by a piston. The constant is {@code POPPED} since 26.3
-     * and {@code DESTROY} before that, so it is looked up by name instead of being compiled in.
+     * Torch like blocks are popped off by a piston. 26.3 renamed the constant to {@code POPPED}, so
+     * it is looked up by name instead of being compiled in.
      */
     private static PushReaction poppedByPiston() {
         for (String name : new String[] {"POPPED", "DESTROY"}) {

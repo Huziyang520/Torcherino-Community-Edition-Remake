@@ -1,3 +1,11 @@
+/*
+ * Torcherino: Copyright (C) Moze_Intel, sci4me, NinjaPhenix
+ * Torcherino (modern versions): Copyright (C) 2022-2023 LukeGrahamLandry
+ * This file: Copyright (C) 2026 Huziyang520
+ *
+ * Modifications by Huziyang520, 2026.
+ * SPDX-License-Identifier: LGPL-3.0-only
+ */
 
 package com.sci.torcherino.blocks;
 
@@ -12,14 +20,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
 /**
- * Block entity types.
- *
- * <p>Every type lists both the floor and the wall block that share it, plus the matching
- * Lanterino variant when one exists.</p>
- *
- * <p>Everything is lazy for the same reason as {@link ModBlocks}, and because the valid
- * blocks can only be resolved once the block registry has been filled. The loader builds
- * the type itself, since vanilla's builder takes a package private supplier interface.</p>
+ * Block entity types. Every type lists the floor and wall block that share it plus the matching
+ * Lanterino. Lazy for the same reason as {@link ModBlocks}; the loader builds the type because the
+ * vanilla builder takes a package private supplier.
  */
 public final class ModBlockEntities {
 

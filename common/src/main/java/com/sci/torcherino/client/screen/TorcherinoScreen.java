@@ -1,14 +1,8 @@
 /*
- * 本文件：加速火把的可视化编辑界面（仅客户端加载）。
- * 说明：外观延续原版的浅灰界面 —— 面板用 assets/torcherino/textures/gui/torcherino_panel.png
- *      （以旧的 torcherino.png 为底，去掉右上角为红石按钮预留的凸块，成为完整矩形），以九宫格
- *      方式拉伸；滑条凹槽与手柄同样使用贴图；按钮直接使用原版 Button 控件。
- *      布局排在一条统一栅格上：标题 / 所有者行 / 四条等宽滑条 / 一行按钮；面板宽度只由按钮行
- *      （按“最多按钮 + 最长标签”计算）与滑条列决定，所以无论有没有所有者、红石模式是哪一个，
- *      面板尺寸都完全一样。
- *      滑条为自绘控件：手柄位置（连续）与数值（整档）分开保存 —— 自由倍率模式下手柄可在档位之间
- *      自由拖动、数值仍取整；否则手柄被吸附到最近整档。文字一律无阴影绘制，避免叠加发虚。
+ * Copyright (C) 2026 Huziyang520
+ * SPDX-License-Identifier: MIT
  */
+
 package com.sci.torcherino.client.screen;
 
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
@@ -36,16 +30,9 @@ import java.util.function.IntConsumer;
 import java.util.function.IntFunction;
 
 /**
- * The Torcherino editor.
- *
- * <p>Deliberately a plain {@link Screen}: no container menu is involved, the block entity
- * stays where it is and the values travel back through one small packet when the screen
- * closes.</p>
- *
- * <p>Look and feel follow the vanilla light GUI: the panel, the slider track and the slider
- * handle are textures (see {@code textures/gui}), the buttons are ordinary {@link Button}s.
- * The panel is a nine slice, so one 220x123 artwork covers every language: its corners stay
- * put while the middle is stretched to the size the text needs.</p>
+ * The Torcherino editor. A plain {@link Screen}: no menu, the block entity stays in place and the
+ * values are sent back in one packet on close. Panel and slider artwork are in {@code textures/gui};
+ * the panel is a nine slice, so one artwork covers every language.
  */
 public class TorcherinoScreen extends Screen {
 
@@ -54,9 +41,14 @@ public class TorcherinoScreen extends Screen {
     /** Pipeline every GUI texture is drawn with in this version. */
     private static final RenderPipeline GUI_TEXTURED = RenderPipelines.GUI_TEXTURED;
 
-    /** Panel artwork: the classic light grey frame, with the old power-button notch removed. */
+    /**
+     * Panel frame: the vanilla container background, cut into a nine slice. Its border is copied
+     * pixel for pixel, so the editor matches a chest screen at any panel size.
+     */
     private static final Identifier PANEL_TEXTURE =
-            Identifier.fromNamespaceAndPath("torcherino", "textures/gui/torcherino_panel.png");
+            Identifier.withDefaultNamespace("textures/gui/container/inventory.png");
+    /** Body colour of that background, identical to the pixels inside its frame. */
+    private static final int PANEL_BODY_COLOR = 0xFFC6C6C6;
     /** Recessed track of a slider. */
     private static final Identifier TRACK_TEXTURE =
             Identifier.fromNamespaceAndPath("torcherino", "textures/gui/torcherino_slider_track.png");
@@ -70,11 +62,11 @@ public class TorcherinoScreen extends Screen {
     private static final int HOVER_TEXTURE_WIDTH = 8;
     private static final int HOVER_TEXTURE_HEIGHT = 16;
 
-    /** Nine slice: 4 px corners and edges, the 212x115 centre is stretched. */
+    /** Nine slice: 4 px corners, the border itself is 3 px; only the centre is filled. */
     private static final int PANEL_SLICE = 4;
-    /** The artwork covers only this part of the PNG file. */
-    private static final int PANEL_SOURCE_WIDTH = 220;
-    private static final int PANEL_SOURCE_HEIGHT = 123;
+    /** Size of the container background the frame is taken from. */
+    private static final int PANEL_SOURCE_WIDTH = 176;
+    private static final int PANEL_SOURCE_HEIGHT = 166;
     private static final int PANEL_FILE_WIDTH = 256;
     private static final int PANEL_FILE_HEIGHT = 256;
 
@@ -106,11 +98,10 @@ public class TorcherinoScreen extends Screen {
     private static final int MIN_PANEL_WIDTH = 218;
 
     /**
-     * Number of buttons the row is measured with: "Done", "Unclaim", the permission switch
-     * and the redstone switch. The panel keeps this width even while only two of them are
-     * shown, so a viewer who does not own the Torcherino sees exactly the same panel.
+     * Upper button row: "Unclaim", the permission switch and the redstone switch. Always measured
+     * with all three, so a viewer who does not own the Torcherino sees the same panel.
      */
-    private static final int MAX_BUTTONS = 4;
+    private static final int OPTION_BUTTONS = 3;
 
     // ---- colours -------------------------------------------------------------
 
@@ -132,6 +123,12 @@ public class TorcherinoScreen extends Screen {
     private boolean viewerIsOwner;
     /** Whether the server runs with the owner system enabled; off hides the whole owner row. */
     private final boolean ownerEnabled;
+
+    private ValueSlider speedSlider;
+    private ValueSlider xSlider;
+    private ValueSlider zSlider;
+    private ValueSlider ySlider;
+    private Button redstoneButton;
 
     private int xRange;
     private int zRange;
@@ -242,10 +239,11 @@ public class TorcherinoScreen extends Screen {
                 ? TileTorcherino.MAX_SPEED_SCALED : TileTorcherino.MAX_SPEED;
         final int speedFactor = TileTorcherino.MAX_SPEED_SCALED / speedSteps;
 
-        // ---- the row is measured with every button it can ever hold ------------------
-        // The two owner only buttons and every redstone mode name are included, so neither
-        // the viewer's ownership nor the current redstone mode can change the panel size.
+        // ---- the rows are measured with every button they can ever hold --------------
+        // The two owner only buttons and every redstone mode name are included, so neither the
+        // viewer's ownership nor the current redstone mode can change the panel size.
         int widestLabel = this.font.width(Component.translatable("gui.done"));
+        widestLabel = Math.max(widestLabel, this.font.width(Component.translatable("gui.torcherino.reset")));
         widestLabel = Math.max(widestLabel,
                 this.font.width(Component.translatable("gui.torcherino.owner.unclaim")));
         widestLabel = Math.max(widestLabel,
@@ -256,26 +254,26 @@ public class TorcherinoScreen extends Screen {
             widestLabel = Math.max(widestLabel, this.font.width(redstoneButtonLabel(mode)));
         }
         final int naturalButtonWidth = widestLabel + 12;
-        final int buttonRowWidth =
-                naturalButtonWidth * MAX_BUTTONS + BUTTON_GAP * (MAX_BUTTONS - 1);
+        final int optionRowWidth = naturalButtonWidth * OPTION_BUTTONS + BUTTON_GAP * (OPTION_BUTTONS - 1);
 
         // ---- panel size --------------------------------------------------------------
         final Component title = this.getTitle();
-        final int widestText = Math.max(this.font.width(title), buttonRowWidth);
+        final int widestText = Math.max(this.font.width(title), optionRowWidth);
         this.panelWidth = Math.max(MIN_PANEL_WIDTH, Math.max(MIN_SLIDER_WIDTH, widestText) + PADDING * 2);
         this.panelWidth = Math.min(this.panelWidth, this.width - 16);
         final int sliderWidth = Math.max(40, this.panelWidth - PADDING * 2);
         // The narrowest button still has to hold its label; on a very small screen the row is
         // squeezed evenly instead of overflowing the panel.
-        final int availableForButtons = sliderWidth - BUTTON_GAP * (MAX_BUTTONS - 1);
-        final int buttonWidth = Math.max(20, Math.min(naturalButtonWidth, availableForButtons / MAX_BUTTONS));
+        final int availableForButtons = sliderWidth - BUTTON_GAP * (OPTION_BUTTONS - 1);
+        final int buttonWidth = Math.max(20, Math.min(naturalButtonWidth, availableForButtons / OPTION_BUTTONS));
 
         // ---- rows --------------------------------------------------------------------
         final int ownerRow = PADDING + TITLE_HEIGHT + 2;
         // The owner row only exists while the server runs the owner system; the button row
         // width stays measured with every button either way, so the panel keeps its size.
         final int firstSliderRow = ownerRow + (this.ownerEnabled ? OWNER_HEIGHT + 6 : 6);
-        final int buttonRow = firstSliderRow + 3 * SLIDER_STEP + SLIDER_HEIGHT + 8;
+        final int optionRow = firstSliderRow + 3 * SLIDER_STEP + SLIDER_HEIGHT + 8;
+        final int buttonRow = optionRow + BUTTON_HEIGHT + BUTTON_GAP;
         this.panelHeight = buttonRow + BUTTON_HEIGHT + PADDING;
         this.left = (this.width - this.panelWidth) / 2;
         this.top = (this.height - this.panelHeight) / 2;
@@ -284,36 +282,33 @@ public class TorcherinoScreen extends Screen {
         // ---- sliders -----------------------------------------------------------------
         final int sliderLeft = this.left + PADDING;
         final int sliderTop = this.top + firstSliderRow;
-        final ValueSlider speedSlider = new ValueSlider(sliderLeft, sliderTop, sliderWidth,
+        this.speedSlider = new ValueSlider(sliderLeft, sliderTop, sliderWidth,
                 speedSteps, TorcherinoConfig.freeSpeedMultiplier, Math.round(this.speedScaled / (float) speedFactor),
                 value -> this.speedScaled = value * speedFactor, value -> this.speedLabel());
         // The three ranges count whole blocks, so they always snap onto a step; a "3.5 block"
         // wide area would not mean anything.
-        final ValueSlider xSlider = new ValueSlider(sliderLeft, sliderTop + SLIDER_STEP, sliderWidth,
+        this.xSlider = new ValueSlider(sliderLeft, sliderTop + SLIDER_STEP, sliderWidth,
                 TileTorcherino.MAX_XZ_RANGE, false, this.xRange, value -> this.xRange = value,
                 value -> rangeLabel("X", value));
-        final ValueSlider zSlider = new ValueSlider(sliderLeft, sliderTop + SLIDER_STEP * 2, sliderWidth,
+        this.zSlider = new ValueSlider(sliderLeft, sliderTop + SLIDER_STEP * 2, sliderWidth,
                 TileTorcherino.MAX_XZ_RANGE, false, this.zRange, value -> this.zRange = value,
                 value -> rangeLabel("Z", value));
-        final ValueSlider ySlider = new ValueSlider(sliderLeft, sliderTop + SLIDER_STEP * 3, sliderWidth,
+        this.ySlider = new ValueSlider(sliderLeft, sliderTop + SLIDER_STEP * 3, sliderWidth,
                 TileTorcherino.MAX_Y_RANGE, false, this.yRange, value -> this.yRange = value,
                 value -> rangeLabel("Y", value));
 
-        speedSlider.active = editable;
-        xSlider.active = editable;
-        zSlider.active = editable;
-        ySlider.active = editable;
-        this.addRenderableWidget(speedSlider);
-        this.addRenderableWidget(xSlider);
-        this.addRenderableWidget(zSlider);
-        this.addRenderableWidget(ySlider);
+        this.speedSlider.active = editable;
+        this.xSlider.active = editable;
+        this.zSlider.active = editable;
+        this.ySlider.active = editable;
+        this.addRenderableWidget(this.speedSlider);
+        this.addRenderableWidget(this.xSlider);
+        this.addRenderableWidget(this.zSlider);
+        this.addRenderableWidget(this.ySlider);
 
-        // ---- button row ---------------------------------------------------------------
-        final int buttonY = this.top + buttonRow;
+        // ---- option row: the redstone switch, plus the two owner only buttons ----------
+        final int optionY = this.top + optionRow;
         int x = this.left + PADDING;
-        this.addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> this.onClose())
-                .bounds(x, buttonY, buttonWidth, BUTTON_HEIGHT).build());
-        x += buttonWidth + BUTTON_GAP;
         if (this.ownerEnabled && this.viewerIsOwner) {
             // Only the owner sees these two: everyone else just reads the owner line above.
             this.addRenderableWidget(Button.builder(Component.translatable("gui.torcherino.owner.unclaim"), button -> {
@@ -322,7 +317,7 @@ public class TorcherinoScreen extends Screen {
                 Services.PLATFORM.sendTorcherinoOwnerSettings(this.pos, true, true);
                 // Rebuild so the owner only buttons disappear and the panel unlocks.
                 this.rebuildWidgets();
-            }).bounds(x, buttonY, buttonWidth, BUTTON_HEIGHT)
+            }).bounds(x, optionY, buttonWidth, BUTTON_HEIGHT)
                     .tooltip(Tooltip.create(Component.translatable("gui.torcherino.owner.unclaim.tip")))
                     .build());
             x += buttonWidth + BUTTON_GAP;
@@ -330,26 +325,34 @@ public class TorcherinoScreen extends Screen {
                 this.othersCanEdit = !this.othersCanEdit;
                 button.setMessage(this.permissionLabel());
                 Services.PLATFORM.sendTorcherinoOwnerSettings(this.pos, this.othersCanEdit, false);
-            }).bounds(x, buttonY, buttonWidth, BUTTON_HEIGHT)
+            }).bounds(x, optionY, buttonWidth, BUTTON_HEIGHT)
                     .tooltip(Tooltip.create(Component.translatable("gui.torcherino.owner.permission.tip")))
                     .build());
             x += buttonWidth + BUTTON_GAP;
         }
-        final Button redstoneButton = Button.builder(redstoneButtonLabel(this.redstoneMode), button -> {
+        this.redstoneButton = Button.builder(redstoneButtonLabel(this.redstoneMode), button -> {
             this.redstoneMode = (this.redstoneMode + 1) % TileTorcherino.REDSTONE_MODES;
             button.setMessage(redstoneButtonLabel(this.redstoneMode));
-        }).bounds(x, buttonY, buttonWidth, BUTTON_HEIGHT)
+        }).bounds(x, optionY, buttonWidth, BUTTON_HEIGHT)
                 .build();
-        redstoneButton.active = editable;
-        this.addRenderableWidget(redstoneButton);
+        this.redstoneButton.active = editable;
+        this.addRenderableWidget(this.redstoneButton);
+
+        // ---- footer: Done on the left, Reset on the right -----------------------------
+        final int buttonY = this.top + buttonRow;
+        this.addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> this.onClose())
+                .bounds(this.left + PADDING, buttonY, buttonWidth, BUTTON_HEIGHT).build());
+        final Button reset = Button.builder(Component.translatable("gui.torcherino.reset"),
+                        button -> this.resetSettings())
+                .bounds(this.left + this.panelWidth - PADDING - buttonWidth, buttonY, buttonWidth, BUTTON_HEIGHT)
+                .build();
+        reset.active = editable;
+        this.addRenderableWidget(reset);
     }
 
     /**
-     * The background hook, not {@code extractRenderState}: the framework calls
-     * {@code extractBackground(...)} first and then {@code extractRenderState(...)}, and every
-     * draw submitted before {@code nextStratum()} belongs to the background stratum, which gets
-     * blurred. Overriding the hook keeps the order dim -> panel -> widgets and takes the panel
-     * out of the blurred stratum (SKILL 10.40 / 10.43).
+     * Background hook rather than {@code extractRenderState}: everything drawn before {@code nextStratum()}
+     * lands in the blurred background stratum, so the panel is drawn here to stay sharp.
      */
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
@@ -387,9 +390,23 @@ public class TorcherinoScreen extends Screen {
         }
     }
 
+    /** Puts every control back to the state of a freshly crafted torch. */
+    private void resetSettings() {
+        this.xRange = 0;
+        this.zRange = 0;
+        this.yRange = 0;
+        this.speedScaled = 0;
+        this.redstoneMode = TileTorcherino.REDSTONE_NORMAL;
+        this.speedSlider.setValue(0);
+        this.xSlider.setValue(0);
+        this.zSlider.setValue(0);
+        this.ySlider.setValue(0);
+        this.redstoneButton.setMessage(redstoneButtonLabel(this.redstoneMode));
+    }
+
     /**
-     * Draws the panel as a nine slice of the artwork: four corners and four edges around a
-     * stretched centre. Only the centre really changes size, so the frame stays crisp at any
+     * Draws the panel as a nine slice of the vanilla container background: four corners and four
+     * edges around a filled centre. Only the centre grows, so the frame is the vanilla one at any
      * panel size.
      */
     private void drawPanel(GuiGraphicsExtractor graphics) {
@@ -403,6 +420,10 @@ public class TorcherinoScreen extends Screen {
         final int width = this.panelWidth;
         final int height = this.panelHeight;
 
+        // The body first: the frame is painted over it, so corners and shadow land exactly on the
+        // pixels the vanilla background uses and the slot area is never drawn.
+        graphics.fill(x + s, y + s, x + width - s, y + height - s, PANEL_BODY_COLOR);
+
         panelPiece(graphics, x, y, s, s, 0, 0, s, s);
         panelPiece(graphics, x + width - s, y, s, s, sourceWidth - s, 0, s, s);
         panelPiece(graphics, x, y + height - s, s, s, 0, sourceHeight - s, s, s);
@@ -412,18 +433,13 @@ public class TorcherinoScreen extends Screen {
         panelPiece(graphics, x + s, y + height - s, width - s * 2, s, s, sourceHeight - s, middleWidth, s);
         panelPiece(graphics, x, y + s, s, height - s * 2, 0, s, s, middleHeight);
         panelPiece(graphics, x + width - s, y + s, s, height - s * 2, sourceWidth - s, s, s, middleHeight);
-
-        panelPiece(graphics, x + s, y + s, width - s * 2, height - s * 2, s, s, middleWidth, middleHeight);
     }
 
     /** One piece of the panel: the source rectangle is stretched onto the target rectangle. */
     private static void panelPiece(GuiGraphicsExtractor graphics, int x, int y, int width, int height,
                                    int u, int v, int uWidth, int vHeight) {
-        // Argument order in this version is (x, y, u, v, width, height, uWidth, vHeight, texW, texH):
-        // the source point comes before the target size. Passing the old 1.21 order
-        // (x, y, width, height, u, v, ...) still compiles through the int -> float widening of the
-        // 26.x overload and silently draws a zero-sized piece, which is what made the editor look
-        // empty with a giant missing-texture slab behind it.
+        // 26.x order is (x, y, u, v, width, height, uWidth, vHeight, texW, texH); the old 1.21
+        // order still compiles (int widens to float) but draws nothing.
         graphics.blit(GUI_TEXTURED, PANEL_TEXTURE, x, y, (float) u, (float) v, width, height,
                 uWidth, vHeight, PANEL_FILE_WIDTH, PANEL_FILE_HEIGHT);
     }
@@ -450,15 +466,9 @@ public class TorcherinoScreen extends Screen {
     }
 
     /**
-     * A slider whose handle position and reported value are kept apart.
-     *
-     * <p>The handle position is a raw {@code 0..1} fraction taken straight from the mouse,
-     * while the value handed to {@code onChange} is always a whole step. In "continuous"
-     * mode the handle is drawn at the raw fraction, so it can be parked anywhere inside a
-     * step while the number stays rounded; otherwise the handle is drawn on the step it
-     * snapped to. This is written by hand instead of using {@code AbstractSliderButton}
-     * because that class derives its drawing position from the value, which makes the two
-     * modes indistinguishable.</p>
+     * Slider whose handle position and reported value are kept apart: the handle may sit anywhere
+     * inside a step while the value stays rounded. {@code AbstractSliderButton} cannot do this because
+     * it derives the handle from the value.
      */
     public static class ValueSlider extends AbstractWidget {
 
@@ -486,6 +496,13 @@ public class TorcherinoScreen extends Screen {
 
         private void updateLabel() {
             this.setMessage(this.labeller.apply(this.value));
+        }
+
+        /** Moves the slider from outside, e.g. when the editor is reset. */
+        private void setValue(int newValue) {
+            this.value = Mth.clamp(newValue, 0, this.steps);
+            this.position = this.steps == 0 ? 0.0 : (double) this.value / this.steps;
+            this.updateLabel();
         }
 
         /** Where the handle is drawn: freely in continuous mode, on the step otherwise. */

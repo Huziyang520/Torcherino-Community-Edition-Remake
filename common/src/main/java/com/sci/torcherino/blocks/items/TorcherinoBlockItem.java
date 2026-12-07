@@ -1,8 +1,8 @@
 /*
- * 本文件：南瓜灯系列（Lanterino）的物品形态。
- * 说明：只是给原版 BlockItem 加一行「所有者」提示 —— 方块被破坏时掉落物会带上
- *      BlockEntityTag，所有者信息就在里面，见 OwnerTooltip。
+ * Copyright (C) 2026 Huziyang520
+ * SPDX-License-Identifier: MIT
  */
+
 package com.sci.torcherino.blocks.items;
 
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -17,10 +17,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Block item that keeps showing the owner of the Torcherino it was broken from.
- *
- * <p>Only the tooltip is added; placing the block is untouched, and the recorded owner is
- * restored by the ordinary {@code BlockEntityTag} path of {@link BlockItem}.</p>
+ * Block item that shows the owner of the torch it was broken from. Only the tooltip is added;
+ * placing is untouched and the owner is restored by the ordinary {@code BlockEntityTag} path.
  */
 public class TorcherinoBlockItem extends BlockItem {
 

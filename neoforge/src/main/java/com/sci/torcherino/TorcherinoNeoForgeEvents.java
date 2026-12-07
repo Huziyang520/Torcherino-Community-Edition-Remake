@@ -1,7 +1,8 @@
 /*
- * 本文件：NeoForge 侧事件处理器。
- * 说明：右键方块打开界面并取消原版交互、玩家登出时清理按键状态、把物品塞进原版功能方块创造栏。
+ * Copyright (C) 2026 Huziyang520
+ * SPDX-License-Identifier: MIT
  */
+
 package com.sci.torcherino;
 
 import com.sci.torcherino.blocks.ModBlocks;

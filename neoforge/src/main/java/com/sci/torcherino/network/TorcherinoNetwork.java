@@ -1,8 +1,8 @@
 /*
- * 本文件：NeoForge 侧网络注册（payload 体系）。
- * 说明：四个包的类型登记在这里；三个 C2S 包统一转交 common 的 TorcherinoServerHandlers，
- *      S2C 的「打开编辑界面」转交客户端类（只有客户端会执行）。
+ * Copyright (C) 2026 Huziyang520
+ * SPDX-License-Identifier: MIT
  */
+
 package com.sci.torcherino.network;
 
 import com.sci.torcherino.Constants;
@@ -16,10 +16,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * NeoForge packet registration.
- *
- * <p>The payload records themselves live in the common project, so both loaders put the
- * exact same bytes on the wire. This class only registers the types and routes them.</p>
+ * Packet registration. The payload records live in the common project; this only registers and routes
+ * the types.
  */
 public final class TorcherinoNetwork {
 

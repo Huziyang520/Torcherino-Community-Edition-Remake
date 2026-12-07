@@ -1,3 +1,8 @@
+/*
+ * Copyright (C) 2026 Huziyang520
+ * SPDX-License-Identifier: MIT
+ */
+
 package com.sci.torcherino.blocks.items;
 
 import net.minecraft.ChatFormatting;
@@ -11,12 +16,8 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Reads the owner of the Torcherino an item was broken from.
- *
- * <p>The loot table copies the block entity data onto the drop as the
- * {@code minecraft:block_entity_data} component. The owner line is built from the stored
- * name, or from a short form of the UUID when no name was recorded. 26.x tooltips no longer
- * expose the level, so an offline UUID cannot be resolved to a player name here.</p>
+ * Owner line of the torch an item was broken from. The loot table copies the block entity data onto
+ * the drop as {@code minecraft:block_entity_data}; without a stored name only a short UUID is shown.
  */
 final class OwnerTooltip {
 

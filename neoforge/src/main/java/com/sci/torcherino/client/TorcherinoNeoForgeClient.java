@@ -1,8 +1,8 @@
 /*
- * 本文件：NeoForge 侧客户端接线（只在客户端加载）。
- * 说明：注册 NeoForge 自带的配置界面、进服时打印配方开关提示、以及接收「打开编辑界面」包。
- *      渲染层不再需要单独登记 —— 26.x 的方块渲染类型由方块模型 JSON 决定。
+ * Copyright (C) 2026 Huziyang520
+ * SPDX-License-Identifier: MIT
  */
+
 package com.sci.torcherino.client;
 
 import com.sci.torcherino.TorcherinoConfig;
@@ -17,10 +17,7 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
- * Client entry point of the NeoForge module.
- *
- * <p>Only touched from inside a {@code FMLEnvironment.dist.isClient()} guard in the mod
- * constructor, so a dedicated server never loads any of the classes referenced here.</p>
+ * Client entry point, only touched behind a dist check in the mod constructor.
  */
 public final class TorcherinoNeoForgeClient {
 

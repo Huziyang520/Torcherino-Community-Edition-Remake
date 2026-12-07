@@ -1,8 +1,8 @@
 /*
- * 本文件：两端共用的配置定义（ModConfigSpec）。
- * 说明：客户端 / 服务端各一个文件，条目值仍在 TorcherinoConfig 的静态字段里流转，
- *      这里只负责定义、把玩家改过的值同步回字段、以及把字段写回文件。
+ * Copyright (C) 2026 Huziyang520
+ * SPDX-License-Identifier: MIT
  */
+
 package com.sci.torcherino;
 
 import net.neoforged.fml.config.ModConfig;
@@ -12,11 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The configuration definition shared by NeoForge and Fabric.
- *
- * <p>Both loaders end up tracking the same two {@link ModConfigSpec} instances, which is
- * what lets the configuration screen (NeoForge's own, or the one Forge Config API Port
- * carries on Fabric) render them without any mod specific screen code.</p>
+ * Configuration definition shared by NeoForge and Fabric: both loaders track the same two
+ * {@link ModConfigSpec} instances, so the loader's own screen renders them without mod specific UI.
  */
 public final class TorcherinoConfigSpec {
 
@@ -68,6 +65,7 @@ public final class TorcherinoConfigSpec {
         private static final ModConfigSpec.BooleanValue OWNER_SYSTEM;
         private static final ModConfigSpec.BooleanValue OWNER_ONLY_WHEN_ONLINE;
         private static final ModConfigSpec.IntValue STATS_LOG_INTERVAL_SECONDS;
+        private static final ModConfigSpec.BooleanValue CLEAR_CONFIG_ON_BREAK;
         private static final ModConfigSpec.ConfigValue<List<? extends String>> BLACKLISTED_BLOCKS;
         private static final ModConfigSpec.ConfigValue<List<? extends String>> BLACKLISTED_TILES;
         private static final ModConfigSpec.IntValue CONFIG_VERSION;
@@ -123,6 +121,9 @@ public final class TorcherinoConfigSpec {
             STATS_LOG_INTERVAL_SECONDS = builder
                     .comment("Seconds between two diagnostic log lines that report how much work the acceleration loop asked for. 0 = silent (default).")
                     .defineInRange("statsLogIntervalSeconds", 0, 0, 86400);
+            CLEAR_CONFIG_ON_BREAK = builder
+                    .comment("Drop a broken Torcherino without its settings. false (default) keeps speed, ranges, redstone mode and owner on the item, so it can be moved without reconfiguring it and torches with equal settings stack.")
+                    .define("clearConfigOnBreak", false);
             builder.pop();
             builder.comment("Things the Torcherino may never accelerate.").push("blacklist");
             BLACKLISTED_BLOCKS = builder
@@ -140,12 +141,8 @@ public final class TorcherinoConfigSpec {
     }
 
     /**
-     * The server config type, resolved at runtime by name.
-     * <p>
-     * NeoForge renamed the config types in 26.3 (loader 12.0.12 ships LOCAL / CLIENT / SYNCED /
-     * STARTUP) while the build still compiles against loader 12.0.0, which only has COMMON /
-     * CLIENT / SERVER / STARTUP. Referencing either constant directly makes the jar die with
-     * {@code NoSuchFieldError} on the other loader, so pick whichever name exists.
+     * Server config type, resolved by name: 26.3 renamed the config types, and referencing either constant
+     * directly makes the jar die with {@code NoSuchFieldError} on the other loader.
      */
     public static ModConfig.Type serverType() {
         for (ModConfig.Type type : ModConfig.Type.values()) {
@@ -188,6 +185,7 @@ public final class TorcherinoConfigSpec {
             TorcherinoConfig.ownerSystem = Server.OWNER_SYSTEM.get();
             TorcherinoConfig.ownerOnlyWhenOnline = Server.OWNER_ONLY_WHEN_ONLINE.get();
             TorcherinoConfig.statsLogIntervalSeconds = Server.STATS_LOG_INTERVAL_SECONDS.get();
+            TorcherinoConfig.clearConfigOnBreak = Server.CLEAR_CONFIG_ON_BREAK.get();
             TorcherinoConfig.blacklistedBlocks = new ArrayList<>(Server.BLACKLISTED_BLOCKS.get());
             TorcherinoConfig.blacklistedTiles = new ArrayList<>(Server.BLACKLISTED_TILES.get());
             migrateServerSpec();
@@ -240,6 +238,7 @@ public final class TorcherinoConfigSpec {
         Server.OWNER_SYSTEM.set(TorcherinoConfig.ownerSystem);
         Server.OWNER_ONLY_WHEN_ONLINE.set(TorcherinoConfig.ownerOnlyWhenOnline);
         Server.STATS_LOG_INTERVAL_SECONDS.set(TorcherinoConfig.statsLogIntervalSeconds);
+        Server.CLEAR_CONFIG_ON_BREAK.set(TorcherinoConfig.clearConfigOnBreak);
         // The two lists are editable in the configuration screen as well.
         Server.BLACKLISTED_BLOCKS.set(new ArrayList<>(TorcherinoConfig.blacklistedBlocks));
         Server.BLACKLISTED_TILES.set(new ArrayList<>(TorcherinoConfig.blacklistedTiles));

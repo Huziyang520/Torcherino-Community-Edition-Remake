@@ -1,9 +1,8 @@
 /*
- * 本文件：Fabric 侧客户端入口。
- * 说明：接收服务端的「打开编辑界面」包并在下一 tick 打开屏幕。
- *      26.x 的方块渲染类型由方块模型 JSON 决定，因此不再需要手工登记 cutout 渲染层。
- *      改装键就是原版潜行（服务端直接读 isShiftKeyDown），所以这里不注册任何按键。
+ * Copyright (C) 2026 Huziyang520
+ * SPDX-License-Identifier: MIT
  */
+
 package com.sci.torcherino.client;
 
 import com.sci.torcherino.TorcherinoConfig;

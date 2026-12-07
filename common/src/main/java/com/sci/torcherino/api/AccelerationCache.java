@@ -1,10 +1,8 @@
 /*
- * 本文件：方块「是否值得加速」的共享属性缓存（加速内核的公用 API）。
- * 说明：把「能不能被加速 / 是否随机刻方块 / 是否带方块实体」的判定结果按 BlockState 缓存下来，
- *      扫描热路径上每格只需一次查表，替代原来的 air 判定 + 流体 instanceof + 黑名单 HashSet 查询 + 两次状态查询。
- *      BlockState 是不可变单例，因此结果天然稳定；唯一会变的输入是黑名单，
- *      由 TorcherinoRegistry 在重建默认黑名单时调用 invalidate() 主动失效。
+ * Copyright (C) 2026 Huziyang520
+ * SPDX-License-Identifier: MIT
  */
+
 package com.sci.torcherino.api;
 
 import com.sci.torcherino.TorcherinoRegistry;
@@ -17,17 +15,9 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Shared per state lookup of the acceleration attributes.
- *
- * <p>The acceleration core asks the very same questions about the very same block states
- * millions of times per tick, and the answers cannot change: a {@code BlockState} is an
- * immutable singleton, and the only mutable input - the blacklist - invalidates this cache
- * when it is rebuilt. One map lookup therefore replaces four separate tests per visited
- * position, and the section level palette probe can use the identical rule, so both levels
- * of the scan agree by construction.</p>
- *
- * <p>A {@code ConcurrentHashMap} is used because a configuration reload rebuilds the
- * blacklist on another thread while the server thread may be scanning.</p>
+ * Per state lookup of the acceleration attributes. States are immutable and the only mutable input is
+ * the blacklist, which invalidates the cache when rebuilt. Concurrent because a config reload may
+ * rebuild the blacklist on another thread.
  */
 public final class AccelerationCache {
 

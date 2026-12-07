@@ -1,7 +1,12 @@
 /*
- * 本文件：灯笼形态的加速火把（基础款）。
- * 说明：注册名 blocklantern，继承 LanternBlock；也是三个压缩款的父类。
+ * Torcherino: Copyright (C) Moze_Intel, sci4me, NinjaPhenix
+ * Torcherino (modern versions): Copyright (C) 2022-2023 LukeGrahamLandry
+ * This file: Copyright (C) 2026 Huziyang520
+ *
+ * Modifications by Huziyang520, 2026.
+ * SPDX-License-Identifier: LGPL-3.0-only
  */
+
 package com.sci.torcherino.blocks.blocks;
 
 import com.sci.torcherino.blocks.tiles.TileTorcherino;
@@ -21,11 +26,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.redstone.Orientation;
 
 /**
- * Lantern shaped Torcherino.
- *
- * <p>A vanilla style lantern: it can be placed on the ground or hung from a ceiling,
- * which is what {@code LanternBlock}'s {@code HANGING} property encodes. It shares
- * {@link TileTorcherino} with the floor and wall torch variants.</p>
+ * Lantern shaped variant: placeable on the ground or hung from a ceiling via {@code LanternBlock}'s
+ * {@code HANGING} property. Shares {@link TileTorcherino} with the torch variants.
  */
 public class BlockLantern extends LanternBlock implements EntityBlock {
 

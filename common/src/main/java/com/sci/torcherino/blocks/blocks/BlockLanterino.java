@@ -1,7 +1,12 @@
 /*
- * 本文件：南瓜灯形态的加速火把（基础款）。
- * 说明：注册名 blocklanterino，继承 CarvedPumpkinBlock；也是三个压缩款的父类。
+ * Torcherino: Copyright (C) Moze_Intel, sci4me, NinjaPhenix
+ * Torcherino (modern versions): Copyright (C) 2022-2023 LukeGrahamLandry
+ * This file: Copyright (C) 2026 Huziyang520
+ *
+ * Modifications by Huziyang520, 2026.
+ * SPDX-License-Identifier: LGPL-3.0-only
  */
+
 package com.sci.torcherino.blocks.blocks;
 
 import com.sci.torcherino.blocks.tiles.TileTorcherino;
@@ -21,11 +26,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.redstone.Orientation;
 
 /**
- * Jack o'Lanterino - the pumpkin shaped Torcherino variant.
- *
- * <p>The vanilla golem patterns only match {@code carved_pumpkin} and
- * {@code jack_o_lantern}, so extending {@code CarvedPumpkinBlock} does not make
- * Lanterinos spawn golems.</p>
+ * Jack o'Lanterino, the pumpkin shaped variant. Extending {@code CarvedPumpkinBlock} does not make it
+ * spawn golems: the vanilla patterns only match {@code carved_pumpkin} and {@code jack_o_lantern}.
  */
 public class BlockLanterino extends CarvedPumpkinBlock implements EntityBlock {
 
