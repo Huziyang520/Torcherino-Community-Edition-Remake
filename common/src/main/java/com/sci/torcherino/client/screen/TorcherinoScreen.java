@@ -262,10 +262,12 @@ public class TorcherinoScreen extends Screen {
         this.panelWidth = Math.max(MIN_PANEL_WIDTH, Math.max(MIN_SLIDER_WIDTH, widestText) + PADDING * 2);
         this.panelWidth = Math.min(this.panelWidth, this.width - 16);
         final int sliderWidth = Math.max(40, this.panelWidth - PADDING * 2);
-        // The narrowest button still has to hold its label; on a very small screen the row is
-        // squeezed evenly instead of overflowing the panel.
-        final int availableForButtons = sliderWidth - BUTTON_GAP * (OPTION_BUTTONS - 1);
-        final int buttonWidth = Math.max(20, Math.min(naturalButtonWidth, availableForButtons / OPTION_BUTTONS));
+        // Every button fills the row it sits in: the redstone switch alone while the torch has no
+        // owner, three equal ones otherwise; Done and Reset split the footer into halves.
+        final int optionButtonCount = this.ownerEnabled && this.viewerIsOwner ? OPTION_BUTTONS : 1;
+        final int optionButtonWidth = Math.max(20,
+                (sliderWidth - BUTTON_GAP * (optionButtonCount - 1)) / optionButtonCount);
+        final int footerButtonWidth = Math.max(20, (sliderWidth - BUTTON_GAP) / 2);
 
         // ---- rows --------------------------------------------------------------------
         final int ownerRow = PADDING + TITLE_HEIGHT + 2;
@@ -317,34 +319,34 @@ public class TorcherinoScreen extends Screen {
                 Services.PLATFORM.sendTorcherinoOwnerSettings(this.pos, true, true);
                 // Rebuild so the owner only buttons disappear and the panel unlocks.
                 this.rebuildWidgets();
-            }).bounds(x, optionY, buttonWidth, BUTTON_HEIGHT)
+            }).bounds(x, optionY, optionButtonWidth, BUTTON_HEIGHT)
                     .tooltip(Tooltip.create(Component.translatable("gui.torcherino.owner.unclaim.tip")))
                     .build());
-            x += buttonWidth + BUTTON_GAP;
+            x += optionButtonWidth + BUTTON_GAP;
             this.addRenderableWidget(Button.builder(this.permissionLabel(), button -> {
                 this.othersCanEdit = !this.othersCanEdit;
                 button.setMessage(this.permissionLabel());
                 Services.PLATFORM.sendTorcherinoOwnerSettings(this.pos, this.othersCanEdit, false);
-            }).bounds(x, optionY, buttonWidth, BUTTON_HEIGHT)
+            }).bounds(x, optionY, optionButtonWidth, BUTTON_HEIGHT)
                     .tooltip(Tooltip.create(Component.translatable("gui.torcherino.owner.permission.tip")))
                     .build());
-            x += buttonWidth + BUTTON_GAP;
+            x += optionButtonWidth + BUTTON_GAP;
         }
         this.redstoneButton = Button.builder(redstoneButtonLabel(this.redstoneMode), button -> {
             this.redstoneMode = (this.redstoneMode + 1) % TileTorcherino.REDSTONE_MODES;
             button.setMessage(redstoneButtonLabel(this.redstoneMode));
-        }).bounds(x, optionY, buttonWidth, BUTTON_HEIGHT)
+        }).bounds(x, optionY, optionButtonWidth, BUTTON_HEIGHT)
                 .build();
         this.redstoneButton.active = editable;
         this.addRenderableWidget(this.redstoneButton);
 
-        // ---- footer: Done on the left, Reset on the right -----------------------------
+        // ---- footer: Done and Reset share the row, halved and separated by one gap ------
         final int buttonY = this.top + buttonRow;
         this.addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> this.onClose())
-                .bounds(this.left + PADDING, buttonY, buttonWidth, BUTTON_HEIGHT).build());
+                .bounds(this.left + PADDING, buttonY, footerButtonWidth, BUTTON_HEIGHT).build());
         final Button reset = Button.builder(Component.translatable("gui.torcherino.reset"),
                         button -> this.resetSettings())
-                .bounds(this.left + this.panelWidth - PADDING - buttonWidth, buttonY, buttonWidth, BUTTON_HEIGHT)
+                .bounds(this.left + PADDING + footerButtonWidth + BUTTON_GAP, buttonY, footerButtonWidth, BUTTON_HEIGHT)
                 .build();
         reset.active = editable;
         this.addRenderableWidget(reset);
