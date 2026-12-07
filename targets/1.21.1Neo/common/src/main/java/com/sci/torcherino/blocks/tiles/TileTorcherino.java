@@ -918,6 +918,18 @@ public class TileTorcherino extends BlockEntity {
         return tag;
     }
 
+    /**
+     * Creative pick block copies the whole tag; the live redstone state and the legacy mirrors of
+     * the ranges are not settings and must not travel with it.
+     */
+    @Override
+    public void removeComponentsFromTag(CompoundTag tag) {
+        tag.remove("Active");
+        tag.remove("PoweredByRedstone");
+        tag.remove("Speed");
+        tag.remove("Mode");
+    }
+
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         final CompoundTag tag = new CompoundTag();
