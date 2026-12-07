@@ -1,3 +1,23 @@
+## 1.8.0
+
+### Added
+
+- A **Reset** button in the editor sets every slider back to 0 % and the redstone mode back to Normal.
+  编辑界面新增**重置**按钮：四条滑条归零，红石模式回到“正常”。
+
+- New server option `general.clearConfigOnBreak` (off by default): a broken Torcherino drops blank instead of keeping its settings.
+  新增服务器配置 `general.clearConfigOnBreak`（默认关闭）：破坏时清空配置，掉落空白火把。
+
+### Changed
+
+- The editor panel is drawn from the vanilla container background, so its frame matches a chest screen pixel for pixel; the buttons now fill their rows instead of leaving empty slots.
+  编辑界面的面板边框改用原版容器界面贴图，与箱子界面逐像素一致；按钮按行铺满，不再留空位。
+
+### Fixed
+
+- A broken Torcherino no longer carries its position or live redstone state, so torches with the same settings stack in one inventory slot, and a torch reset to 0 % matches a freshly crafted one.
+  修复了破坏后的加速火把无法堆叠的问题：掉落物只保存设置（速度、范围、红石模式、所有者），不再带坐标与实时红石状态；调回 0% 的火把与新合成的完全一致。
+
 ## 1.7.1
 
 ### Changed
