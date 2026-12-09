@@ -22,6 +22,28 @@ dependencies {
     commonResources(project(path: ':common', configuration: 'commonResources'))
 }
 
+// A target may also overlay individual loader sources (targets/<target>/overlay/<loader>/java),
+// for the rare API break that only affects one Minecraft line. Same idea as the common overlay:
+// copy both trees into one generated directory and compile that, later entries winning.
+final def loaderOverlay = findProperty('target_overlay')
+if (loaderOverlay) {
+    final def loaderOverlayJava = rootProject.file("${loaderOverlay}/${project.name}/java")
+    if (loaderOverlayJava.directory) {
+        final def mergedLoaderJava = layout.buildDirectory.dir('merged/loader-java')
+        final def mergeLoaderJava = tasks.register('mergeTargetLoaderJava', Sync) {
+            from('src/main/java')
+            from(loaderOverlayJava) {
+                include '**/*.java'
+            }
+            into mergedLoaderJava
+            duplicatesStrategy = DuplicatesStrategy.INCLUDE
+        }
+        sourceSets.main.java.setSrcDirs([mergedLoaderJava])
+        tasks.named('compileJava') { dependsOn mergeLoaderJava }
+        tasks.named('sourcesJar') { dependsOn mergeLoaderJava }
+    }
+}
+
 // The common module may merge a per target source overlay into a generated directory. The
 // loader modules consume that directory through the commonJava configuration, so they have to
 // depend on the producing task explicitly (Gradle 8+ validates that).
